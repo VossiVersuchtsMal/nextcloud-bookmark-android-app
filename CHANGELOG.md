@@ -1,8 +1,8 @@
 # Changelog
 
-## 1.0.0 (not released yet)
+## 1.0.0 (2026-12-25)
 
-First version of Bkmrks. It is based on Merk 1.3.0 by Andrei Barburas; this list shows what is different. The changes date from 2026-12-25 onwards.
+First version of Bkmrks. It is based on Merk 1.3.0 by Andrei Barburas; this list shows what is different.
 
 ### New
 

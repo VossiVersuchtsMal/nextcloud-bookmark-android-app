@@ -4,7 +4,7 @@
 
 Bkmrks verbindet sich mit deiner eigenen Nextcloud, um Lesezeichen zu speichern, zu finden und zu öffnen. Ein fremder Cloud-Dienst ist nicht dazwischen.
 
-> **Stand: in Entwicklung.** Die erste Version 1.0.0 ist noch nicht erschienen. Den Download gibt es dann unter [Releases](https://github.com/VossiVersuchtsMal/nextcloud-bookmark-android-app/releases).
+**[Neueste Version herunterladen](https://github.com/VossiVersuchtsMal/nextcloud-bookmark-android-app/releases/latest)**
 
 <p align="center">
   <img src="docs/list-dark.png" width="200" alt="Lesezeichenliste mit Ordnern nach Anfangsbuchstaben">
@@ -36,6 +36,14 @@ Bkmrks verbindet sich mit deiner eigenen Nextcloud, um Lesezeichen zu speichern,
 - Android 8.0 oder neuer
 - Ein [Nextcloud](https://nextcloud.com)-Server mit der App [Bookmarks](https://apps.nextcloud.com/apps/bookmarks)
 - Bei einem Server mit selbst signiertem Zertifikat: Bkmrks zeigt beim Verbinden den Fingerabdruck und nutzt das Zertifikat erst, wenn du es bestätigst.
+
+## Installation
+
+1. Öffne auf dem Handy die [neueste Version](https://github.com/VossiVersuchtsMal/nextcloud-bookmark-android-app/releases/latest) und lade die `.apk`-Datei herunter.
+2. Öffne die Datei. Android fragt einmalig, ob dein Browser Apps installieren darf; erlaube es.
+3. Gib die Adresse deiner Nextcloud ein und bestätige die Verbindung im Browser.
+
+Updates installierst du genauso, einfach über die vorhandene App. Bkmrks sagt dir, wenn eines bereitliegt.
 
 ## Selbst bauen
 

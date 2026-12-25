@@ -4,7 +4,7 @@
 
 Bkmrks connects to your own Nextcloud server to save, find and open your bookmarks. There is no cloud service in between.
 
-> **Status: in development.** The first version, 1.0.0, is not released yet. It will be offered for download under [Releases](https://github.com/VossiVersuchtsMal/nextcloud-bookmark-android-app/releases).
+**[Download the latest version](https://github.com/VossiVersuchtsMal/nextcloud-bookmark-android-app/releases/latest)**
 
 <p align="center">
   <img src="docs/list-dark.png" width="200" alt="Bookmark list with folders opened by first letter">
@@ -36,6 +36,14 @@ Bkmrks connects to your own Nextcloud server to save, find and open your bookmar
 - Android 8.0 or newer
 - A [Nextcloud](https://nextcloud.com) server with the [Bookmarks app](https://apps.nextcloud.com/apps/bookmarks)
 - For a server with a self-signed certificate: Bkmrks shows its fingerprint when you connect and uses it only after you confirm it.
+
+## Installation
+
+1. On your phone, open the [latest version](https://github.com/VossiVersuchtsMal/nextcloud-bookmark-android-app/releases/latest) and download the `.apk` file.
+2. Open the file. Android asks once whether your browser may install apps; allow it.
+3. Enter the address of your Nextcloud and approve the connection in the browser.
+
+Install updates the same way, over the existing app. Bkmrks tells you when one is available.
 
 ## Building from source
 
