@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.vossiversuchtsmal.bkmrks.auth.AuthManager
 import io.github.vossiversuchtsmal.bkmrks.biometric.BiometricHelper
 import io.github.vossiversuchtsmal.bkmrks.data.repository.BookmarkRepository
+import io.github.vossiversuchtsmal.bkmrks.network.CertificateTrust
 import io.github.vossiversuchtsmal.bkmrks.settings.AppPreferences
 import io.github.vossiversuchtsmal.bkmrks.tasks.TasksOrgHelper
 import io.github.vossiversuchtsmal.bkmrks.tasks.TasksPreference
@@ -62,6 +63,7 @@ class SettingsViewModel @Inject constructor(
     private val themeRepo: ThemeRepository,
     private val preferences: AppPreferences,
     private val updates: UpdateChecker,
+    private val certificateTrust: CertificateTrust,
 ) : ViewModel() {
 
     private val _syncing    = MutableStateFlow(false)
@@ -180,6 +182,7 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             repo.clearLocalData()
             authManager.clearCredentials()
+            certificateTrust.forget()
             _loggedOut.value = true
         }
     }

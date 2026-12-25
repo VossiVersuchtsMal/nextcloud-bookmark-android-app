@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import io.github.vossiversuchtsmal.bkmrks.R
 import io.github.vossiversuchtsmal.bkmrks.ui.components.AppLogoMark
+import io.github.vossiversuchtsmal.bkmrks.ui.components.CertificateDialog
 import io.github.vossiversuchtsmal.bkmrks.ui.theme.*
 
 @Composable
@@ -41,6 +42,8 @@ fun LoginScreen(
         state.loginUrl?.let { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it))) }
     }
     LaunchedEffect(state.loggedIn) { if (state.loggedIn) onLoggedIn() }
+
+    state.certificate?.let { CertificateDialog(it, vm::trustCertificate, vm::declineCertificate) }
 
     Box(
         modifier = Modifier.fillMaxSize().background(bgBrush),

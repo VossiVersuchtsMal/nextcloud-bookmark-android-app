@@ -36,4 +36,5 @@ First version of Bkmrks. It is based on Merk 1.3.0 by Andrei Barburas; this list
 
 ### Security
 
-- Server certificates and host names are now verified. Previously any certificate was accepted. Self-signed certificates need their CA installed on the device.
+- Server certificates and host names are now verified. Previously any certificate was accepted without a word.
+- A self-signed certificate can be used after you confirm it. Bkmrks shows its fingerprint, accepts only this certificate for this server, and asks again if it changes.

@@ -35,7 +35,7 @@ Bkmrks connects to your own Nextcloud server to save, find and open your bookmar
 
 - Android 8.0 or newer
 - A [Nextcloud](https://nextcloud.com) server with the [Bookmarks app](https://apps.nextcloud.com/apps/bookmarks)
-- A valid server certificate. For a self-signed one, install your CA certificate in the Android security settings.
+- For a server with a self-signed certificate: Bkmrks shows its fingerprint when you connect and uses it only after you confirm it.
 
 ## Building from source
 

@@ -73,7 +73,7 @@
     <string name="login_server_required">Nextcloud-Server erforderlich</string>
     <string name="login_server_info">Bkmrks ist eine App für Nextcloud Bookmarks und braucht einen Nextcloud-Server. Du kannst ihn selbst betreiben oder dich bei einem Hosting-Partner von Nextcloud anmelden.</string>
     <string name="login_find_partner">Hosting-Partner von Nextcloud finden →</string>
-    <string name="error_certificate">Dem Zertifikat des Servers wird nicht vertraut. Wenn du eine eigene Zertifizierungsstelle nutzt, installiere sie in den Android-Einstellungen.</string>
+    <string name="error_certificate">Dem Zertifikat des Servers wird nicht vertraut.</string>
     <string name="error_unreachable">Server nicht gefunden. Prüfe die Adresse und deine Verbindung.</string>
     <string name="error_timeout">Der Server hat nicht rechtzeitig geantwortet.</string>
     <string name="error_refused">Der Server hat die Verbindung abgelehnt.</string>
@@ -154,6 +154,17 @@
 
     <!-- Delete -->
     <string name="delete_question">Dieses Lesezeichen löschen?</string>
+
+    <!-- Certificate -->
+    <string name="certificate_question">Diesem Zertifikat vertrauen?</string>
+    <string name="certificate_info">Android kann diesen Server nicht prüfen, zum Beispiel weil sein Zertifikat selbst signiert ist. Fahre nur fort, wenn du den Server kennst und der Fingerabdruck zu seinem Zertifikat passt. Bkmrks akzeptiert dann genau dieses Zertifikat für diesen Server.</string>
+    <string name="certificate_changed">Das Zertifikat hat sich geändert</string>
+    <string name="certificate_changed_info">Der Server zeigt ein anderes Zertifikat als das, dem du vertraut hast. Das ist normal, wenn es erneuert wurde. Sonst könnte jemand die Verbindung abfangen. Fahre nur fort, wenn der Fingerabdruck passt.</string>
+    <string name="certificate_server">Server</string>
+    <string name="certificate_subject">Ausgestellt für</string>
+    <string name="certificate_expires">Gültig bis</string>
+    <string name="certificate_fingerprint">SHA-256-Fingerabdruck</string>
+    <string name="certificate_trust">Vertrauen</string>
 
     <!-- Updates -->
     <string name="update_available">Version %1$s ist verfügbar</string>

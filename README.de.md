@@ -35,7 +35,7 @@ Bkmrks verbindet sich mit deiner eigenen Nextcloud, um Lesezeichen zu speichern,
 
 - Android 8.0 oder neuer
 - Ein [Nextcloud](https://nextcloud.com)-Server mit der App [Bookmarks](https://apps.nextcloud.com/apps/bookmarks)
-- Ein gültiges Server-Zertifikat. Bei einem selbst erstellten installierst du dein CA-Zertifikat in den Sicherheitseinstellungen von Android.
+- Bei einem Server mit selbst signiertem Zertifikat: Bkmrks zeigt beim Verbinden den Fingerabdruck und nutzt das Zertifikat erst, wenn du es bestätigst.
 
 ## Selbst bauen
 

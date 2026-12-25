@@ -7,6 +7,7 @@ import androidx.room.Room
 import io.github.vossiversuchtsmal.bkmrks.data.local.BookmarkDao
 import io.github.vossiversuchtsmal.bkmrks.data.local.BookmarksDatabase
 import io.github.vossiversuchtsmal.bkmrks.data.local.FolderDao
+import io.github.vossiversuchtsmal.bkmrks.network.CertificateTrust
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -49,9 +50,10 @@ object AppModule {
         )
 
     @Provides @Singleton
-    fun provideOkHttpClient(): OkHttpClient =
+    fun provideOkHttpClient(certificateTrust: CertificateTrust): OkHttpClient =
         // Certificates and host names are verified by the platform. CAs the user installed
-        // on the device are trusted too, see res/xml/network_security_config.xml.
+        // on the device are trusted too, see res/xml/network_security_config.xml. The one
+        // exception is a server certificate the user has confirmed, see CertificateTrust.
         OkHttpClient.Builder()
             .connectTimeout(30, TimeUnit.SECONDS)
             .readTimeout(60, TimeUnit.SECONDS)
@@ -64,6 +66,7 @@ object AppModule {
                 )
             }
             .addInterceptor(HttpLoggingInterceptor().apply { level = HttpLoggingInterceptor.Level.BASIC })
+            .addInterceptor(certificateTrust.interceptor)
             .build()
 
     @Provides @Singleton

@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import io.github.vossiversuchtsmal.bkmrks.R
 import io.github.vossiversuchtsmal.bkmrks.auth.AuthManager
 import io.github.vossiversuchtsmal.bkmrks.auth.LoginException
+import io.github.vossiversuchtsmal.bkmrks.network.CertificateTrust
+import io.github.vossiversuchtsmal.bkmrks.network.ServerCertificate
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,11 +25,14 @@ data class LoginUiState(
     val loginUrl: String?  = null,
     val loggedIn: Boolean  = false,
     val error: LoginError? = null,
+    /** Not trusted by Android; the user has to decide. */
+    val certificate: ServerCertificate? = null,
 )
 
 @HiltViewModel
 class LoginViewModel @Inject constructor(
     private val authManager: AuthManager,
+    private val certificateTrust: CertificateTrust,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LoginUiState())
@@ -52,10 +57,28 @@ class LoginViewModel @Inject constructor(
                     )
                 },
                 onFailure = { e ->
-                    _uiState.update { it.copy(isLoading = false, error = e.toLoginError()) }
+                    val certificate = certificateTrust.inspect(e, authManager.normaliseUrl(url))
+                    _uiState.update {
+                        it.copy(
+                            isLoading   = false,
+                            certificate = certificate,
+                            error       = if (certificate == null) e.toLoginError() else null,
+                        )
+                    }
                 },
             )
         }
+    }
+
+    fun trustCertificate() {
+        val certificate = _uiState.value.certificate ?: return
+        certificateTrust.trust(certificate)
+        _uiState.update { it.copy(certificate = null) }
+        startLoginFlow()
+    }
+
+    fun declineCertificate() {
+        _uiState.update { it.copy(certificate = null, error = LoginError(R.string.error_certificate)) }
     }
 
     private fun Throwable.toLoginError() =

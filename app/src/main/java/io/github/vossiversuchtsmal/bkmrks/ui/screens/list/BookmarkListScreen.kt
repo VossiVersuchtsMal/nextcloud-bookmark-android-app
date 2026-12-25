@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import io.github.vossiversuchtsmal.bkmrks.R
 import io.github.vossiversuchtsmal.bkmrks.data.local.BookmarkEntity
+import io.github.vossiversuchtsmal.bkmrks.ui.components.CertificateDialog
 import io.github.vossiversuchtsmal.bkmrks.ui.components.FaviconImage
 import io.github.vossiversuchtsmal.bkmrks.ui.components.FolderLetterIndex
 import io.github.vossiversuchtsmal.bkmrks.ui.components.PillChip
@@ -61,6 +62,8 @@ fun BookmarkListScreen(
     }
 
     LaunchedEffect(Unit) { vm.checkForUpdate() }
+
+    vm.certificate?.let { CertificateDialog(it, vm::trustCertificate, vm::declineCertificate) }
 
     vm.pendingDelete?.let { bookmark ->
         AlertDialog(

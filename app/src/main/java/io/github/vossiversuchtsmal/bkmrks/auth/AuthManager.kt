@@ -80,7 +80,7 @@ class AuthManager @Inject constructor(
         val token: String,
     )
 
-    private fun normaliseUrl(input: String): String {
+    fun normaliseUrl(input: String): String {
         var url = input.trim().trimEnd('/')
         if (!url.startsWith("http://") && !url.startsWith("https://")) url = "https://$url"
         return url

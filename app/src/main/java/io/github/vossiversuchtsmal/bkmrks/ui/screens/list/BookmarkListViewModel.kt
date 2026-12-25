@@ -11,6 +11,8 @@ import io.github.vossiversuchtsmal.bkmrks.data.BookmarkFilter
 import io.github.vossiversuchtsmal.bkmrks.data.local.BookmarkEntity
 import io.github.vossiversuchtsmal.bkmrks.data.local.FolderEntity
 import io.github.vossiversuchtsmal.bkmrks.data.repository.BookmarkRepository
+import io.github.vossiversuchtsmal.bkmrks.network.CertificateTrust
+import io.github.vossiversuchtsmal.bkmrks.network.ServerCertificate
 import io.github.vossiversuchtsmal.bkmrks.settings.AppPreferences
 import io.github.vossiversuchtsmal.bkmrks.tasks.TasksPreference
 import io.github.vossiversuchtsmal.bkmrks.ui.theme.ThemeRepository
@@ -46,10 +48,11 @@ class BookmarkListViewModel @Inject constructor(
     private val repo: BookmarkRepository,
     tasksPref: TasksPreference,
     private val themeRepo: ThemeRepository,
-    authManager: AuthManager,
+    private val authManager: AuthManager,
     private val viewModePref: ViewModePreference,
     private val preferences: AppPreferences,
     private val updates: UpdateChecker,
+    private val certificateTrust: CertificateTrust,
 ) : ViewModel() {
 
     /**
@@ -62,6 +65,10 @@ class BookmarkListViewModel @Inject constructor(
 
     /** Bookmark whose deletion the user still has to confirm. */
     var pendingDelete by mutableStateOf<BookmarkEntity?>(null)
+        private set
+
+    /** The server presents a certificate nobody has confirmed; the user has to decide. */
+    var certificate by mutableStateOf<ServerCertificate?>(null)
         private set
 
     private data class Filters(
@@ -180,7 +187,11 @@ class BookmarkListViewModel @Inject constructor(
         viewModelScope.launch {
             _isSyncing.value = true
             _syncError.value = null
-            repo.sync().onFailure { _syncError.value = it.message ?: it.javaClass.simpleName }
+            repo.sync().onFailure { error ->
+                _syncError.value = error.message ?: error.javaClass.simpleName
+                val server = authManager.credentials.first()?.serverUrl
+                certificate = server?.let { certificateTrust.inspect(error, it) }
+            }
             _isSyncing.value = false
         }
     }
@@ -192,6 +203,15 @@ class BookmarkListViewModel @Inject constructor(
     fun dismissUpdate(version: String) {
         viewModelScope.launch { preferences.setDismissedVersion(version) }
     }
+
+    fun trustCertificate() {
+        certificate?.let { certificateTrust.trust(it) }
+        certificate = null
+        sync()
+    }
+
+    /** Nothing is synced until the certificate is trusted; the sync error stays visible. */
+    fun declineCertificate() { certificate = null }
 
     fun dismissSyncError() { _syncError.value = null }
 }
