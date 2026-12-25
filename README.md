@@ -1,36 +1,57 @@
-# Bkmrks
+<p align="center"><img src="docs/icon.svg" width="112" alt="Bkmrks app icon"></p>
+<h1 align="center">Bkmrks</h1>
+<p align="center">Your Nextcloud bookmarks on Android.<br><a href="README.de.md">Deutsch</a></p>
 
-**An Android client for Nextcloud Bookmarks.**
+Bkmrks connects to your own Nextcloud server to save, find and open your bookmarks. There is no cloud service in between.
 
-> Bkmrks is a modified version (fork) of [Merk](https://github.com/andreibarburas/merk-android) by Andrei Barburas, forked in December 2026. It is an independent project, not affiliated with Andrei Barburas or Nextcloud GmbH. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+> **Status: in development.** The first version, 1.0.0, is not released yet. It will be offered for download under [Releases](https://github.com/VossiVersuchtsMal/nextcloud-bookmark-android-app/releases).
 
-> **Status: in development.** There is no release yet.
-
-Bkmrks connects to your own Nextcloud server to save, organize, and browse your bookmarks, without any third-party cloud.
+<p align="center">
+  <img src="docs/list-dark.png" width="200" alt="Bookmark list with folders opened by first letter">
+  <img src="docs/add.png" width="200" alt="Adding a bookmark, title and description filled in">
+  <img src="docs/settings.png" width="200" alt="Settings with color profiles and language">
+</p>
 
 ## Features
 
-- Bookmark list with search, tag and folder filters, list and card view
-- Folders by first letter, with expandable subfolders
-- In-app browser, or links open in your default browser
-- Share a URL from any app to save it, with title and description filled in from the page
-- Add, edit and delete bookmarks, with tags and folders
-- Nextcloud sync (Login Flow v2) with an offline copy on the device and background sync
-- Tasks.org integration
-- Biometric lock
-- Three color profiles, each in light and dark
-- German and English
+- **Folders by first letter:** tap a letter to open its folders, with subfolders underneath
+- **Search** within the selected folder or tag, with several words in any order
+- **Add bookmarks** or share them from any app; title and description are filled in from the web page
+- **Three color profiles**, each in light and dark
+- **Sync** with Nextcloud, also in the background, and an offline copy on the device
+- **Open links** in the app or in your default browser
+- **App lock** with fingerprint, face or device PIN
+- **Reminders** through [Tasks.org](https://tasks.org)
+- **English and German**
+
+<p align="center">
+  <img src="docs/list-ember-light.png" width="200" alt="Ember profile, light">
+  <img src="docs/list-lagoon-dark.png" width="200" alt="Lagoon profile, dark">
+  <img src="docs/list-violet-light.png" width="200" alt="Violet profile, light">
+</p>
 
 ## Requirements
 
-- Android 8.0 (API 26) or higher
-- A [Nextcloud](https://nextcloud.com) instance with the [Bookmarks app](https://apps.nextcloud.com/apps/bookmarks)
+- Android 8.0 or newer
+- A [Nextcloud](https://nextcloud.com) server with the [Bookmarks app](https://apps.nextcloud.com/apps/bookmarks)
 - A valid server certificate. For a self-signed one, install your CA certificate in the Android security settings.
 
-## Building
+## Building from source
 
-Open the project in Android Studio, or run `gradle assembleDebug` with Gradle 8.7 and JDK 17 or newer.
+```bash
+git clone https://github.com/VossiVersuchtsMal/nextcloud-bookmark-android-app.git
+cd nextcloud-bookmark-android-app
+./gradlew assembleDebug
+```
 
-## License
+You need JDK 17 or 21 and the Android SDK.
 
-[GNU General Public License v3.0](LICENSE), the same license as the original. Original work by [Andrei Barburas](https://barburas.com). If you like the app, consider [supporting the original developer](https://github.com/sponsors/andreibarburas).
+## Problems and ideas
+
+Please [open an issue](https://github.com/VossiVersuchtsMal/nextcloud-bookmark-android-app/issues). Changes are listed in the [changelog](CHANGELOG.md).
+
+## License and origin
+
+Bkmrks is free software under the [GNU General Public License v3.0](LICENSE).
+
+It is a modified version of [Merk](https://github.com/andreibarburas/merk-android) 1.3.0 by Andrei Barburas, changed since December 2026. Bkmrks is developed independently and is not affiliated with Andrei Barburas or Nextcloud GmbH.

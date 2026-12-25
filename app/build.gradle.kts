@@ -7,15 +7,15 @@ plugins {
 }
 
 android {
-    namespace = "com.brbrs.merk"
+    namespace = "io.github.vossiversuchtsmal.bkmrks"
     compileSdk = 35
 
     defaultConfig {
         applicationId = "io.github.vossiversuchtsmal.bkmrks"
         minSdk = 26
         targetSdk = 35
-        versionCode = 12
-        versionName = "1.3.0"
+        versionCode = 1
+        versionName = "1.0.0"
     }
 
     buildTypes {

@@ -1,0 +1,57 @@
+<p align="center"><img src="docs/icon.svg" width="112" alt="App-Symbol von Bkmrks"></p>
+<h1 align="center">Bkmrks</h1>
+<p align="center">Deine Nextcloud-Lesezeichen auf Android.<br><a href="README.md">English</a></p>
+
+Bkmrks verbindet sich mit deiner eigenen Nextcloud, um Lesezeichen zu speichern, zu finden und zu öffnen. Ein fremder Cloud-Dienst ist nicht dazwischen.
+
+> **Stand: in Entwicklung.** Die erste Version 1.0.0 ist noch nicht erschienen. Den Download gibt es dann unter [Releases](https://github.com/VossiVersuchtsMal/nextcloud-bookmark-android-app/releases).
+
+<p align="center">
+  <img src="docs/list-dark.png" width="200" alt="Lesezeichenliste mit Ordnern nach Anfangsbuchstaben">
+  <img src="docs/add.png" width="200" alt="Lesezeichen hinzufügen, Titel und Beschreibung sind ausgefüllt">
+  <img src="docs/settings-de.png" width="200" alt="Einstellungen mit Farbprofilen und Sprache">
+</p>
+
+## Funktionen
+
+- **Ordner nach Anfangsbuchstaben:** Buchstabe antippen, dann klappen die Ordner auf, Unterordner darunter
+- **Suche** im gewählten Ordner oder Tag, mit mehreren Wörtern in beliebiger Reihenfolge
+- **Lesezeichen hinzufügen** oder aus jeder App teilen; Titel und Beschreibung kommen von der Webseite
+- **Drei Farbprofile**, jedes in Hell und Dunkel
+- **Abgleich** mit der Nextcloud, auch im Hintergrund, und eine Kopie auf dem Gerät für unterwegs
+- **Links öffnen** in der App oder im Standardbrowser
+- **App-Sperre** mit Fingerabdruck, Gesicht oder Geräte-PIN
+- **Erinnerungen** über [Tasks.org](https://tasks.org)
+- **Deutsch und Englisch**
+
+<p align="center">
+  <img src="docs/list-ember-light.png" width="200" alt="Profil Glut, hell">
+  <img src="docs/list-lagoon-dark.png" width="200" alt="Profil Lagune, dunkel">
+  <img src="docs/list-violet-light.png" width="200" alt="Profil Violett, hell">
+</p>
+
+## Voraussetzungen
+
+- Android 8.0 oder neuer
+- Ein [Nextcloud](https://nextcloud.com)-Server mit der App [Bookmarks](https://apps.nextcloud.com/apps/bookmarks)
+- Ein gültiges Server-Zertifikat. Bei einem selbst erstellten installierst du dein CA-Zertifikat in den Sicherheitseinstellungen von Android.
+
+## Selbst bauen
+
+```bash
+git clone https://github.com/VossiVersuchtsMal/nextcloud-bookmark-android-app.git
+cd nextcloud-bookmark-android-app
+./gradlew assembleDebug
+```
+
+Du brauchst JDK 17 oder 21 und das Android SDK.
+
+## Fehler und Ideen
+
+Bitte als [Issue](https://github.com/VossiVersuchtsMal/nextcloud-bookmark-android-app/issues) melden. Alle Änderungen stehen im [Changelog](CHANGELOG.md) (englisch).
+
+## Lizenz und Herkunft
+
+Bkmrks ist freie Software unter der [GNU General Public License v3.0](LICENSE).
+
+Es ist eine veränderte Fassung von [Merk](https://github.com/andreibarburas/merk-android) 1.3.0 von Andrei Barburas, verändert seit Dezember 2026. Bkmrks wird unabhängig entwickelt und steht in keiner Verbindung zu Andrei Barburas oder der Nextcloud GmbH.
