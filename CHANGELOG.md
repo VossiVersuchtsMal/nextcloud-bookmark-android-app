@@ -13,6 +13,7 @@ First version of Bkmrks. It is based on Merk 1.3.0 by Andrei Barburas; this list
 - Three color profiles (Ember, Lagoon, Violet), each in light and dark
 - Background sync about every six hours, can be turned off in Settings
 - Option to open bookmarks in the default browser
+- Option to ask before a bookmark is deleted, off by default
 - Notice in the app when a new version is available on GitHub, can be turned off in Settings
 - German translation and language selection in Settings
 

@@ -21,6 +21,7 @@ class AppPreferences @Inject constructor(
     private val BACKGROUND_SYNC = booleanPreferencesKey("background_sync")
     private val OPEN_EXTERNALLY = booleanPreferencesKey("open_externally")
     private val FETCH_PAGE_INFO = booleanPreferencesKey("fetch_page_info")
+    private val CONFIRM_DELETE  = booleanPreferencesKey("confirm_delete")
     private val LAST_SYNC       = longPreferencesKey("last_sync")
     private val UPDATE_CHECK      = booleanPreferencesKey("update_check")
     private val LAST_UPDATE_CHECK = longPreferencesKey("last_update_check")
@@ -34,6 +35,9 @@ class AppPreferences @Inject constructor(
     /** Read title and description from the web page when adding a bookmark. */
     val fetchPageInfo: Flow<Boolean> = dataStore.data.map { it[FETCH_PAGE_INFO] ?: true }
 
+    /** Ask before a bookmark is deleted. */
+    val confirmDelete: Flow<Boolean> = dataStore.data.map { it[CONFIRM_DELETE] ?: false }
+
     /** Time of the last successful sync in milliseconds, or null if there was none. */
     val lastSync: Flow<Long?> = dataStore.data.map { it[LAST_SYNC] }
 
@@ -46,6 +50,7 @@ class AppPreferences @Inject constructor(
     suspend fun setBackgroundSync(enabled: Boolean)    = set(BACKGROUND_SYNC, enabled)
     suspend fun setOpenExternally(enabled: Boolean)    = set(OPEN_EXTERNALLY, enabled)
     suspend fun setFetchPageInfo(enabled: Boolean)     = set(FETCH_PAGE_INFO, enabled)
+    suspend fun setConfirmDelete(enabled: Boolean)     = set(CONFIRM_DELETE, enabled)
     suspend fun setLastSync(millis: Long)              = set(LAST_SYNC, millis)
     suspend fun setUpdateCheck(enabled: Boolean)       = set(UPDATE_CHECK, enabled)
     suspend fun setDismissedVersion(version: String)   = set(DISMISSED_VERSION, version)

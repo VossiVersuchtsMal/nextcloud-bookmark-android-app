@@ -204,8 +204,8 @@ fun SettingsScreen(
 
             Spacer(Modifier.height(24.dp))
 
-            // ── LINKS ─────────────────────────────────────────────────────────
-            SectionLabel(stringResource(R.string.section_links))
+            // ── BOOKMARKS ─────────────────────────────────────────────────────
+            SectionLabel(stringResource(R.string.section_bookmarks))
             Spacer(Modifier.height(8.dp))
             SettingsCard(isDark) {
                 ToggleRow(
@@ -225,6 +225,17 @@ fun SettingsScreen(
                     subtitle = stringResource(R.string.fetch_page_info_info),
                     checked  = state.fetchPageInfo,
                     onCheckedChange = vm::setFetchPageInfo,
+                )
+            }
+
+            Spacer(Modifier.height(16.dp))
+            SettingsCard(isDark) {
+                ToggleRow(
+                    icon     = Icons.Outlined.Delete,
+                    title    = stringResource(R.string.confirm_delete),
+                    subtitle = stringResource(R.string.confirm_delete_info),
+                    checked  = state.confirmDelete,
+                    onCheckedChange = vm::setConfirmDelete,
                 )
             }
 
@@ -464,8 +475,7 @@ private fun ProfileTile(
 
 @Composable
 private fun SettingsCard(isDark: Boolean, content: @Composable () -> Unit) {
-    val tint = if (isDark) Color.White else Color.Black
-    Box(modifier = Modifier.fillMaxWidth().glassCard(cornerRadius = 16.dp, tint = tint)) {
+    Box(modifier = Modifier.fillMaxWidth().appCard(isDark = isDark, cornerRadius = 16.dp)) {
         content()
     }
 }

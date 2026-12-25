@@ -116,7 +116,9 @@
     <string name="text_size_large">Groß</string>
     <string name="text_size_extra_large">Sehr groß</string>
     <string name="font_info">Eigene Schriften statt der Systemschrift verwenden</string>
-    <string name="section_links">Links</string>
+    <string name="section_bookmarks">Lesezeichen</string>
+    <string name="confirm_delete">Vor dem Löschen fragen</string>
+    <string name="confirm_delete_info">Sonst wird sofort gelöscht, auch in der Nextcloud</string>
     <string name="open_externally">Im Standardbrowser öffnen</string>
     <string name="open_externally_info">Lesezeichen im eigenen Browser statt in Bkmrks öffnen</string>
     <string name="section_integrations">Verknüpfungen</string>
@@ -149,6 +151,9 @@
         <item quantity="one">Lesezeichen</item>
         <item quantity="other">Lesezeichen</item>
     </plurals>
+
+    <!-- Delete -->
+    <string name="delete_question">Dieses Lesezeichen löschen?</string>
 
     <!-- Updates -->
     <string name="update_available">Version %1$s ist verfügbar</string>

@@ -60,6 +60,10 @@ class BookmarkListViewModel @Inject constructor(
     var searchText by mutableStateOf("")
         private set
 
+    /** Bookmark whose deletion the user still has to confirm. */
+    var pendingDelete by mutableStateOf<BookmarkEntity?>(null)
+        private set
+
     private data class Filters(
         val query: String   = "",
         val tag: String?    = null,
@@ -143,11 +147,24 @@ class BookmarkListViewModel @Inject constructor(
     fun onFolderSelected(folderId: Long?) =
         _filters.update { it.copy(folderId = folderId.takeIf { f -> f != it.folderId }, tag = null) }
 
-    fun onDeleteBookmark(id: Long) {
+    /** Deletes right away, or asks first if that is turned on in the settings. */
+    fun onDeleteBookmark(bookmark: BookmarkEntity) {
         viewModelScope.launch {
-            repo.markForDelete(id)
-            repo.syncInBackground()
+            if (preferences.confirmDelete.first()) pendingDelete = bookmark else delete(bookmark)
         }
+    }
+
+    fun confirmDelete() {
+        val bookmark = pendingDelete ?: return
+        pendingDelete = null
+        viewModelScope.launch { delete(bookmark) }
+    }
+
+    fun cancelDelete() { pendingDelete = null }
+
+    private suspend fun delete(bookmark: BookmarkEntity) {
+        repo.markForDelete(bookmark.id)
+        repo.syncInBackground()
     }
 
     fun toggleTheme() {

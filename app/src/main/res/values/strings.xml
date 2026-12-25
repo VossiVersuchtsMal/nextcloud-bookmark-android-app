@@ -117,7 +117,9 @@
     <string name="text_size_large">Large</string>
     <string name="text_size_extra_large">Extra large</string>
     <string name="font_info">Use custom font pairing instead of system fonts</string>
-    <string name="section_links">Links</string>
+    <string name="section_bookmarks">Bookmarks</string>
+    <string name="confirm_delete">Ask before deleting</string>
+    <string name="confirm_delete_info">Otherwise bookmarks are deleted right away, also in Nextcloud</string>
     <string name="open_externally">Open in default browser</string>
     <string name="open_externally_info">Open bookmarks in your browser instead of inside Bkmrks</string>
     <string name="section_integrations">Integrations</string>
@@ -150,6 +152,9 @@
         <item quantity="one">bookmark</item>
         <item quantity="other">bookmarks</item>
     </plurals>
+
+    <!-- Delete -->
+    <string name="delete_question">Delete this bookmark?</string>
 
     <!-- Updates -->
     <string name="update_available">Version %1$s is available</string>

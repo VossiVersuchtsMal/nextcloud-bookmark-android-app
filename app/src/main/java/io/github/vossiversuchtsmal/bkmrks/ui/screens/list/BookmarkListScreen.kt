@@ -62,6 +62,30 @@ fun BookmarkListScreen(
 
     LaunchedEffect(Unit) { vm.checkForUpdate() }
 
+    vm.pendingDelete?.let { bookmark ->
+        AlertDialog(
+            onDismissRequest = vm::cancelDelete,
+            title = { Text(stringResource(R.string.delete_question)) },
+            text  = {
+                Text(
+                    bookmark.title.ifBlank { bookmark.url },
+                    style    = MaterialTheme.typography.bodyMedium,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = vm::confirmDelete) {
+                    Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = vm::cancelDelete) { Text(stringResource(R.string.cancel)) }
+            },
+            containerColor = palette.surface,
+        )
+    }
+
     val bgBrush = Brush.verticalGradient(listOf(palette.background, palette.surface, palette.surfaceHigh))
 
     val glowColor = palette.glow
@@ -298,7 +322,7 @@ fun BookmarkListScreen(
                                 selectedFolderId = state.selectedFolderId,
                                 onClick          = { open(bookmark) },
                                 onEdit           = { onEdit(bookmark.id) },
-                                onDelete         = { vm.onDeleteBookmark(bookmark.id) },
+                                onDelete         = { vm.onDeleteBookmark(bookmark) },
                             )
                         } else {
                             BookmarkCard(
@@ -310,7 +334,7 @@ fun BookmarkListScreen(
                                 selectedFolderId = state.selectedFolderId,
                                 onClick          = { open(bookmark) },
                                 onEdit           = { onEdit(bookmark.id) },
-                                onDelete         = { vm.onDeleteBookmark(bookmark.id) },
+                                onDelete         = { vm.onDeleteBookmark(bookmark) },
                             )
                         }
                     }
