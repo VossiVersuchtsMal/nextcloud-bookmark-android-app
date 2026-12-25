@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.brbrs.merk.R
 import com.brbrs.merk.data.FolderTree
+import com.brbrs.merk.network.PageInfoFetcher
 import com.brbrs.merk.ui.components.RemindMeButton
 import com.brbrs.merk.ui.theme.*
 
@@ -62,6 +63,34 @@ fun EditBookmarkScreen(
             snackbarHostState.showSnackbar(message = savedMessage, duration = SnackbarDuration.Short)
             onSaved()
         }
+    }
+
+    // ── Replace own text with page info? ──────────────────────────────────────
+    state.pendingInfo?.let { info ->
+        AlertDialog(
+            onDismissRequest = vm::keepOwnText,
+            title = { Text(stringResource(R.string.replace_text)) },
+            text = {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (info.title.isNotEmpty()) {
+                        Text(info.title, style = MaterialTheme.typography.titleMedium)
+                    }
+                    if (info.description.isNotEmpty()) {
+                        Text(info.description, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = vm::replaceWithPageInfo) { Text(stringResource(R.string.replace)) }
+            },
+            dismissButton = {
+                TextButton(onClick = vm::keepOwnText) { Text(stringResource(R.string.keep)) }
+            },
+            containerColor = palette.surface,
+        )
     }
 
     // ── New folder dialog ─────────────────────────────────────────────────────
@@ -215,6 +244,26 @@ fun EditBookmarkScreen(
             BookmarkTextField(state.title, vm::onTitleChanged, stringResource(R.string.title_label), stringResource(R.string.title_hint))
             BookmarkTextField(state.description, vm::onDescriptionChanged,
                 stringResource(R.string.description_label), stringResource(R.string.description_hint), singleLine = false, minLines = 2)
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(
+                    onClick = vm::reloadPageInfo,
+                    enabled = !state.isFetching && PageInfoFetcher.parseUrl(state.url) != null,
+                ) {
+                    if (state.isFetching) {
+                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                    } else {
+                        Icon(Icons.Outlined.Refresh, null, modifier = Modifier.size(18.dp))
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(if (state.isFetching) R.string.page_info_loading else R.string.page_info_reload))
+                }
+                if (state.fetchFailed) {
+                    Text(stringResource(R.string.page_info_none),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
 
             SectionTitle(stringResource(R.string.tags))
             TagEditor(

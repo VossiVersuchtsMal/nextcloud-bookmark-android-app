@@ -12,6 +12,7 @@ All notable changes to Bkmrks are documented here. Bkmrks is a fork of Merk by A
 - 🐛 Fixed: a tag that was typed but not confirmed is no longer lost when saving
 - 🐛 Fixed: editing a bookmark keeps the date it was added; bookmarks not uploaded yet can be edited
 - 🐛 Fixed: folders deleted on the server disappear from the app
+- ✨ New: when adding a bookmark, title and description are filled in from the web page. Your own text is never replaced without asking; can be turned off in Settings.
 - ✨ New: folders are grouped by first letter and open downwards, including subfolders. Choosing a folder also shows the bookmarks in its subfolders.
 - ✨ New: folder search in the editor, and new folders can be created inside another folder
 - ✨ New: search works within the selected folder or tag, finds several words in any order, ignores accents and lists title matches first

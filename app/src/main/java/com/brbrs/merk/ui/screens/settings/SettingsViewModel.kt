@@ -32,6 +32,7 @@ data class SettingsUiState(
     val lastSync: Long?             = null,
     val backgroundSync: Boolean     = true,
     val openExternally: Boolean     = false,
+    val fetchPageInfo: Boolean      = true,
     val colorProfile: ColorProfile  = ColorProfile.EMBER,
     val isDark: Boolean             = true,
     val textScale: TextScale        = TextScale.DEFAULT,
@@ -75,8 +76,10 @@ class SettingsViewModel @Inject constructor(
     }
 
     private val withLinks = combine(
-        withDisplay, tasksPref.enabled, preferences.openExternally,
-    ) { state, tasks, external -> state.copy(tasksEnabled = tasks, openExternally = external) }
+        withDisplay, tasksPref.enabled, preferences.openExternally, preferences.fetchPageInfo,
+    ) { state, tasks, external, fetch ->
+        state.copy(tasksEnabled = tasks, openExternally = external, fetchPageInfo = fetch)
+    }
 
     val uiState: StateFlow<SettingsUiState> = combine(
         withLinks, preferences.backgroundSync, preferences.lastSync, _syncing, _syncFailed,
@@ -119,6 +122,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setOpenExternally(enabled: Boolean) {
         viewModelScope.launch { preferences.setOpenExternally(enabled) }
+    }
+
+    fun setFetchPageInfo(enabled: Boolean) {
+        viewModelScope.launch { preferences.setFetchPageInfo(enabled) }
     }
 
     fun sync() {

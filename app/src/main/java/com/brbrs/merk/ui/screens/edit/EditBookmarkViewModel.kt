@@ -9,7 +9,12 @@ import com.brbrs.merk.data.local.BookmarkEntity
 import com.brbrs.merk.data.local.FolderEntity
 import com.brbrs.merk.data.repository.BookmarkRepository
 import com.brbrs.merk.data.tagList
+import com.brbrs.merk.network.PageInfo
+import com.brbrs.merk.network.PageInfoFetcher
+import com.brbrs.merk.settings.AppPreferences
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -33,6 +38,10 @@ data class EditUiState(
     val isLoading: Boolean  = false,
     val isSaved: Boolean    = false,
     val error: EditError?   = null,
+    val isFetching: Boolean = false,
+    val fetchFailed: Boolean = false,
+    /** Loaded on request, but the fields contain other text: ask before replacing it. */
+    val pendingInfo: PageInfo? = null,
     // folder creation dialog
     val showNewFolderDialog: Boolean = false,
     val newFolderName: String        = "",
@@ -44,6 +53,8 @@ data class EditUiState(
 @HiltViewModel
 class EditBookmarkViewModel @Inject constructor(
     private val repo: BookmarkRepository,
+    private val pageInfo: PageInfoFetcher,
+    private val preferences: AppPreferences,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -54,6 +65,11 @@ class EditBookmarkViewModel @Inject constructor(
 
     // Kept so that saving an edit does not change when the bookmark was added
     private var original: BookmarkEntity? = null
+
+    // What the app filled in itself. Only this may be replaced without asking.
+    private var filled    = PageInfo("", "")
+    private var fetchJob: Job? = null
+    private var prefilled = false
 
     init {
         // Observed, not read once: a sync may still be running when the editor opens
@@ -80,15 +96,92 @@ class EditBookmarkViewModel @Inject constructor(
     }
 
     fun prefill(url: String?, title: String?) {
+        // Called again after a rotation: keep what was typed since
+        if (prefilled) return
+        prefilled = true
         _state.update { s ->
             s.copy(
                 url   = url?.takeIf { it.isNotBlank() } ?: s.url,
                 title = title?.takeIf { it.isNotBlank() } ?: s.title,
             )
         }
+        autoFetch(delayMillis = 0)
     }
 
-    fun onUrlChanged(v: String)         = _state.update { it.copy(url = v) }
+    // ── Title and description from the web page ───────────────────────────────
+
+    /** Only for new bookmarks: later the text stays as it was when the bookmark was added. */
+    private fun autoFetch(delayMillis: Long) {
+        fetchJob?.cancel()
+        _state.update { it.copy(isFetching = false, fetchFailed = false, pendingInfo = null) }
+        if (bookmarkId != NEW) return
+        fetchJob = viewModelScope.launch {
+            delay(delayMillis)   // wait until typing has stopped
+            if (preferences.fetchPageInfo.first()) fetch { info -> _state.update { it.fillIn(info) } }
+        }
+    }
+
+    fun reloadPageInfo() {
+        fetchJob?.cancel()
+        fetchJob = viewModelScope.launch {
+            fetch { info ->
+                _state.update { s ->
+                    val result = s.fillIn(info)
+                    val keepsOther = (info.title.isNotEmpty() && result.title != info.title) ||
+                        (info.description.isNotEmpty() && result.description != info.description)
+                    result.copy(pendingInfo = info.takeIf { keepsOther })
+                }
+            }
+        }
+    }
+
+    fun replaceWithPageInfo() {
+        val info = _state.value.pendingInfo ?: return
+        filled = info
+        _state.update {
+            it.copy(
+                title       = info.title.ifEmpty { it.title },
+                description = info.description.ifEmpty { it.description },
+                pendingInfo = null,
+            )
+        }
+    }
+
+    fun keepOwnText() = _state.update { it.copy(pendingInfo = null) }
+
+    private suspend fun fetch(onLoaded: (PageInfo) -> Unit) {
+        val url = PageInfoFetcher.parseUrl(_state.value.url) ?: return
+        _state.update { it.copy(isFetching = true, fetchFailed = false) }
+        val info = pageInfo.fetch(url)
+        _state.update { it.copy(isFetching = false, fetchFailed = info == null) }
+        if (info != null) {
+            onLoaded(info)
+            filled = info
+        }
+    }
+
+    /** Fills fields that are empty or still contain what the app filled in before. */
+    private fun EditUiState.fillIn(info: PageInfo) = copy(
+        title       = if (title.isBlank() || title == filled.title || title.trim() == url.trim())
+                          info.title.ifEmpty { title } else title,
+        description = if (description.isBlank() || description == filled.description)
+                          info.description else description,
+    )
+
+    fun onUrlChanged(v: String) {
+        val changed = v.trim() != _state.value.url.trim()
+        _state.update { it.copy(url = v) }
+        if (!changed) return
+        // Text from the previous page does not belong to the new address
+        if (bookmarkId == NEW) _state.update {
+            it.copy(
+                title       = if (it.title == filled.title) "" else it.title,
+                description = if (it.description == filled.description) "" else it.description,
+            )
+        }
+        filled = PageInfo("", "")
+        autoFetch(delayMillis = 1_200)
+    }
     fun onTitleChanged(v: String)       = _state.update { it.copy(title = v) }
     fun onDescriptionChanged(v: String) = _state.update { it.copy(description = v) }
     fun onTagInputChanged(v: String) {
@@ -138,7 +231,8 @@ class EditBookmarkViewModel @Inject constructor(
         val s = _state.value
         if (s.isLoading || s.isSaved) return
         if (s.url.isBlank()) { _state.update { it.copy(error = EditError(R.string.error_url_required)) }; return }
-        _state.update { it.copy(isLoading = true, error = null) }
+        fetchJob?.cancel()   // saving never waits for the web page
+        _state.update { it.copy(isLoading = true, isFetching = false, error = null) }
         viewModelScope.launch {
             val entity = BookmarkEntity(
                 id          = if (s.id == NEW) -System.currentTimeMillis() else s.id,

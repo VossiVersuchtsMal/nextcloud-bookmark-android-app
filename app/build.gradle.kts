@@ -68,6 +68,7 @@ dependencies {
 
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.okhttp)
+    implementation(libs.jsoup)
     implementation(libs.okhttp.logging)
     implementation(libs.androidx.biometric)
     implementation(libs.coil.compose)

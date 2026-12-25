@@ -139,6 +139,16 @@
     <string name="view_on_github_info">Report issues, request features, or contribute</string>
     <string name="credits">Bkmrks · based on Merk 1.3.0 by Andrei Barburas · GPLv3</string>
 
+    <!-- Page info -->
+    <string name="fetch_page_info">Fill in page info</string>
+    <string name="fetch_page_info_info">Read title and description from the page when adding a bookmark</string>
+    <string name="page_info_reload">Reload page info</string>
+    <string name="page_info_loading">Loading page info…</string>
+    <string name="page_info_none">Nothing found</string>
+    <string name="replace_text">Replace your text with this?</string>
+    <string name="replace">Replace</string>
+    <string name="keep">Keep mine</string>
+
     <!-- Shown after the number -->
     <plurals name="bookmarks">
         <item quantity="one">bookmark</item>

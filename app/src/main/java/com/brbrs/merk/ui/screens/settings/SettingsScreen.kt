@@ -216,6 +216,17 @@ fun SettingsScreen(
                 )
             }
 
+            Spacer(Modifier.height(16.dp))
+            SettingsCard(isDark) {
+                ToggleRow(
+                    icon     = Icons.Outlined.Description,
+                    title    = stringResource(R.string.fetch_page_info),
+                    subtitle = stringResource(R.string.fetch_page_info_info),
+                    checked  = state.fetchPageInfo,
+                    onCheckedChange = vm::setFetchPageInfo,
+                )
+            }
+
             Spacer(Modifier.height(24.dp))
             SectionLabel(stringResource(R.string.section_integrations))
             Spacer(Modifier.height(8.dp))
