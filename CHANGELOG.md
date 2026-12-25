@@ -2,7 +2,7 @@
 
 ## 1.0.0 (not released yet)
 
-First version of Bkmrks. It is based on [Merk](https://github.com/andreibarburas/merk-android) 1.3.0 by Andrei Barburas; this list shows what is different. The changes date from 2026-12-25 onwards.
+First version of Bkmrks. It is based on Merk 1.3.0 by Andrei Barburas; this list shows what is different. The changes date from 2026-12-25 onwards.
 
 ### New
 
@@ -19,6 +19,7 @@ First version of Bkmrks. It is based on [Merk](https://github.com/andreibarburas
 
 - New name and application ID, so Bkmrks installs alongside Merk
 - New logo and app icon
+- Links to the donation page, website and project page of the original app are removed
 
 ### Fixed
 

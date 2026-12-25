@@ -54,4 +54,4 @@ Bitte als [Issue](https://github.com/VossiVersuchtsMal/nextcloud-bookmark-androi
 
 Bkmrks ist freie Software unter der [GNU General Public License v3.0](LICENSE).
 
-Es ist eine veränderte Fassung von [Merk](https://github.com/andreibarburas/merk-android) 1.3.0 von Andrei Barburas, verändert seit Dezember 2026. Bkmrks wird unabhängig entwickelt und steht in keiner Verbindung zu Andrei Barburas oder der Nextcloud GmbH.
+Es ist eine veränderte Fassung von Merk 1.3.0 von Andrei Barburas, verändert seit Dezember 2026. Bkmrks wird unabhängig entwickelt und steht in keiner Verbindung zu Andrei Barburas oder der Nextcloud GmbH.

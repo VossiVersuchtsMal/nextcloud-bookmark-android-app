@@ -304,29 +304,6 @@ fun SettingsScreen(
             Spacer(Modifier.height(8.dp))
             SettingsCard(isDark) {
                 Column {
-                    // 1. Donation
-                    SupportRow(
-                        icon     = Icons.Outlined.Favorite,
-                        title    = stringResource(R.string.support_original),
-                        subtitle = stringResource(R.string.support_original_info),
-                        onClick  = {
-                            context.startActivity(Intent(Intent.ACTION_VIEW,
-                                Uri.parse("https://bunq.me/barburasdonations?description=Donation%20from%20Merk")))
-                        },
-                    )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-                    // 2. Website
-                    SupportRow(
-                        icon     = Icons.Outlined.Language,
-                        title    = stringResource(R.string.original_app),
-                        subtitle = stringResource(R.string.original_app_info),
-                        onClick  = {
-                            context.startActivity(Intent(Intent.ACTION_VIEW,
-                                Uri.parse("https://github.com/andreibarburas/merk-android")))
-                        },
-                    )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-                    // 3. GitHub
                     SupportRow(
                         icon     = Icons.Outlined.Code,
                         title    = stringResource(R.string.view_on_github),
