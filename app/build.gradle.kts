@@ -42,6 +42,24 @@ android {
         compose = true
         buildConfig = true
     }
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+        unitTests.all {
+            val screenshots = layout.buildDirectory.dir("test-screenshots").get().asFile
+            it.doFirst { screenshots.mkdirs() }
+            it.systemProperty("shots", screenshots.path)
+            it.systemProperty("certs", file("src/test/certs").path)
+            it.maxHeapSize = "1200m"
+            it.maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceAtLeast(1)
+            // The app keeps state per process, so every test class gets its own
+            it.setForkEvery(1)
+            it.testLogging {
+                events("passed", "failed")
+                setExceptionFormat("full")
+            }
+        }
+    }
 }
 
 dependencies {
@@ -78,4 +96,13 @@ dependencies {
     implementation(libs.androidx.work.runtime)
 
     debugImplementation(libs.androidx.ui.tooling)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.ui.test.junit4)
+    testImplementation(libs.androidx.test.junit)
+    testImplementation(libs.androidx.work.testing)
+    testImplementation(libs.okhttp.mockwebserver)
+    debugImplementation(libs.androidx.ui.test.manifest)
 }
