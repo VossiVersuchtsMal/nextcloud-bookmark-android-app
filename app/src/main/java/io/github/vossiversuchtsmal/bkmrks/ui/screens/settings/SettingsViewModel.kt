@@ -8,10 +8,7 @@ import io.github.vossiversuchtsmal.bkmrks.biometric.BiometricHelper
 import io.github.vossiversuchtsmal.bkmrks.data.repository.BookmarkRepository
 import io.github.vossiversuchtsmal.bkmrks.network.CertificateTrust
 import io.github.vossiversuchtsmal.bkmrks.settings.AppPreferences
-import io.github.vossiversuchtsmal.bkmrks.tasks.TasksOrgHelper
-import io.github.vossiversuchtsmal.bkmrks.tasks.TasksPreference
 import io.github.vossiversuchtsmal.bkmrks.ui.theme.ColorProfile
-import io.github.vossiversuchtsmal.bkmrks.ui.theme.FontPreference
 import io.github.vossiversuchtsmal.bkmrks.ui.theme.TextScale
 import io.github.vossiversuchtsmal.bkmrks.ui.theme.TextScalePreference
 import io.github.vossiversuchtsmal.bkmrks.ui.theme.ThemeRepository
@@ -27,8 +24,6 @@ data class SettingsUiState(
     val username: String?           = null,
     val biometricEnabled: Boolean   = false,
     val biometricAvailable: Boolean = false,
-    val tasksEnabled: Boolean       = false,
-    val tasksInstalled: Boolean     = false,
     val isSyncing: Boolean          = false,
     val syncFailed: Boolean         = false,
     val lastSync: Long?             = null,
@@ -39,7 +34,6 @@ data class SettingsUiState(
     val colorProfile: ColorProfile  = ColorProfile.EMBER,
     val isDark: Boolean             = true,
     val textScale: TextScale        = TextScale.DEFAULT,
-    val useCustomFont: Boolean      = false,
     val loggedOut: Boolean          = false,
 )
 
@@ -57,9 +51,7 @@ class SettingsViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val authManager: AuthManager,
     private val repo: BookmarkRepository,
-    private val tasksPref: TasksPreference,
     private val textScalePref: TextScalePreference,
-    private val fontPref: FontPreference,
     private val themeRepo: ThemeRepository,
     private val preferences: AppPreferences,
     private val updates: UpdateChecker,
@@ -78,22 +70,21 @@ class SettingsViewModel @Inject constructor(
             username           = creds?.username,
             biometricEnabled   = biometric,
             biometricAvailable = BiometricHelper.isAvailable(context),
-            tasksInstalled     = TasksOrgHelper.isInstalled(context),
             loggedOut          = loggedOut,
         )
     }
 
     private val withDisplay = combine(
-        account, textScalePref.textScale, fontPref.useCustomFont, preferences.colorProfile, themeRepo.isDark,
-    ) { state, scale, customFont, profile, dark ->
-        state.copy(textScale = scale, useCustomFont = customFont, colorProfile = profile, isDark = dark)
+        account, textScalePref.textScale, preferences.colorProfile, themeRepo.isDark,
+    ) { state, scale, profile, dark ->
+        state.copy(textScale = scale, colorProfile = profile, isDark = dark)
     }
 
     private val withLinks = combine(
-        withDisplay, tasksPref.enabled, preferences.openExternally, preferences.fetchPageInfo,
+        withDisplay, preferences.openExternally, preferences.fetchPageInfo,
         preferences.confirmDelete,
-    ) { state, tasks, external, fetch, confirm ->
-        state.copy(tasksEnabled = tasks, openExternally = external, fetchPageInfo = fetch, confirmDelete = confirm)
+    ) { state, external, fetch, confirm ->
+        state.copy(openExternally = external, fetchPageInfo = fetch, confirmDelete = confirm)
     }
 
     val uiState: StateFlow<SettingsUiState> = combine(
@@ -133,16 +124,8 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { authManager.setBiometricEnabled(enabled) }
     }
 
-    fun toggleTasks(enabled: Boolean) {
-        viewModelScope.launch { tasksPref.setEnabled(enabled) }
-    }
-
     fun setTextScale(scale: TextScale) {
         viewModelScope.launch { textScalePref.setTextScale(scale) }
-    }
-
-    fun setUseCustomFont(enabled: Boolean) {
-        viewModelScope.launch { fontPref.setUseCustomFont(enabled) }
     }
 
     fun setColorProfile(profile: ColorProfile) {

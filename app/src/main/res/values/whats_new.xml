@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="changes_1_0_1">
+        <item>Share bookmarks with other apps, from the menu in the list or while viewing a page</item>
+        <item>This list of versions, shown once after an update and always available in Settings</item>
+        <item>Titles use the same font as the rest of the app</item>
+        <item>Font switch and Tasks.org switch removed. Sharing works with Tasks.org too.</item>
+    </string-array>
+    <string-array name="changes_1_0_0">
+        <item>First version of Bkmrks</item>
+        <item>Folders by first letter, better search and tag selection</item>
+        <item>Title and description are filled in from the web page</item>
+        <item>Three color profiles, each in light and dark</item>
+        <item>Background sync</item>
+        <item>Self-signed certificates after you confirm them</item>
+        <item>English and German</item>
+    </string-array>
+</resources>

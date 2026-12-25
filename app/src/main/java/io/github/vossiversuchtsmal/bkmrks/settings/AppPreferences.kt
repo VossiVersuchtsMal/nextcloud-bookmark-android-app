@@ -27,6 +27,7 @@ class AppPreferences @Inject constructor(
     private val LAST_UPDATE_CHECK = longPreferencesKey("last_update_check")
     private val LATEST_VERSION    = stringPreferencesKey("latest_version")
     private val DISMISSED_VERSION = stringPreferencesKey("dismissed_version")
+    private val SEEN_VERSION      = stringPreferencesKey("seen_version")
 
     val colorProfile: Flow<ColorProfile> = dataStore.data.map { ColorProfile.fromKey(it[COLOR_PROFILE]) }
     val backgroundSync: Flow<Boolean>    = dataStore.data.map { it[BACKGROUND_SYNC] ?: true }
@@ -46,6 +47,9 @@ class AppPreferences @Inject constructor(
     val latestVersion: Flow<String?>    = dataStore.data.map { it[LATEST_VERSION] }
     val dismissedVersion: Flow<String?> = dataStore.data.map { it[DISMISSED_VERSION] }
 
+    /** Version whose changes the user has seen. */
+    val seenVersion: Flow<String?> = dataStore.data.map { it[SEEN_VERSION] }
+
     suspend fun setColorProfile(profile: ColorProfile) = set(COLOR_PROFILE, profile.key)
     suspend fun setBackgroundSync(enabled: Boolean)    = set(BACKGROUND_SYNC, enabled)
     suspend fun setOpenExternally(enabled: Boolean)    = set(OPEN_EXTERNALLY, enabled)
@@ -54,6 +58,7 @@ class AppPreferences @Inject constructor(
     suspend fun setLastSync(millis: Long)              = set(LAST_SYNC, millis)
     suspend fun setUpdateCheck(enabled: Boolean)       = set(UPDATE_CHECK, enabled)
     suspend fun setDismissedVersion(version: String)   = set(DISMISSED_VERSION, version)
+    suspend fun setSeenVersion(version: String)        = set(SEEN_VERSION, version)
 
     /** [latest] is null if nothing has been released. */
     suspend fun setUpdateResult(latest: String?, checkedAt: Long) {

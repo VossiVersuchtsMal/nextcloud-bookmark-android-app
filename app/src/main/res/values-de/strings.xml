@@ -7,6 +7,7 @@
     <string name="create">Anlegen</string>
     <string name="save">Speichern</string>
     <string name="edit">Bearbeiten</string>
+    <string name="share">Teilen</string>
     <string name="delete">Löschen</string>
     <string name="more">Mehr</string>
     <string name="settings">Einstellungen</string>
@@ -88,12 +89,6 @@
     <string name="unlock_touch">Zum Entsperren tippen</string>
     <string name="unlock_failed">Nicht erkannt</string>
 
-    <!-- Tasks.org -->
-    <string name="add_to_tasks">Zu Tasks.org hinzufügen</string>
-    <string name="task_title">Lesen: %1$s</string>
-    <string name="tasks_info">Lesezeichen als Erinnerung in Tasks.org anlegen</string>
-    <string name="tasks_missing">Tasks.org ist nicht installiert</string>
-
     <!-- Settings -->
     <string name="section_account">Konto</string>
     <string name="connected_to">Verbunden mit</string>
@@ -115,13 +110,11 @@
     <string name="text_size_default">Normal</string>
     <string name="text_size_large">Groß</string>
     <string name="text_size_extra_large">Sehr groß</string>
-    <string name="font_info">Eigene Schriften statt der Systemschrift verwenden</string>
     <string name="section_bookmarks">Lesezeichen</string>
     <string name="confirm_delete">Vor dem Löschen fragen</string>
     <string name="confirm_delete_info">Sonst wird sofort gelöscht, auch in der Nextcloud</string>
     <string name="open_externally">Im Standardbrowser öffnen</string>
     <string name="open_externally_info">Lesezeichen im eigenen Browser statt in Bkmrks öffnen</string>
-    <string name="section_integrations">Verknüpfungen</string>
     <string name="section_sync">Abgleich</string>
     <string name="background_sync">Abgleich im Hintergrund</string>
     <string name="background_sync_info">Etwa alle %1$d Stunden, sobald eine Verbindung besteht</string>
@@ -177,4 +170,7 @@
     <string name="update_failed">Suche fehlgeschlagen. Antippen für neuen Versuch.</string>
     <string name="update_none">Keine neuere Version gefunden. Antippen, um erneut zu suchen.</string>
     <string name="update_check_now">Antippen, um nach Updates zu suchen</string>
+    <string name="whats_new">Was ist neu</string>
+    <string name="whats_new_info">Änderungen in jeder Version</string>
+    <string name="close">Schließen</string>
 </resources>

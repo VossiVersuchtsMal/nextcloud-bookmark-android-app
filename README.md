@@ -21,7 +21,7 @@ Bkmrks connects to your own Nextcloud server to save, find and open your bookmar
 - **Sync** with Nextcloud, also in the background, and an offline copy on the device
 - **Open links** in the app or in your default browser
 - **App lock** with fingerprint, face or device PIN
-- **Reminders** through [Tasks.org](https://tasks.org)
+- **Share bookmarks** with any other app
 - **Update notice** when a new version is available here on GitHub
 - **English and German**
 

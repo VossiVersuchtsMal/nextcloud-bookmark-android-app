@@ -2,12 +2,10 @@ package io.github.vossiversuchtsmal.bkmrks.ui
 
 import androidx.compose.runtime.*
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import androidx.navigation.*
 import androidx.navigation.compose.*
 import io.github.vossiversuchtsmal.bkmrks.auth.AuthViewModel
-import io.github.vossiversuchtsmal.bkmrks.tasks.TasksPreference
+import io.github.vossiversuchtsmal.bkmrks.ui.components.WhatsNewDialog
 import io.github.vossiversuchtsmal.bkmrks.ui.screens.applock.AppLockScreen
 import io.github.vossiversuchtsmal.bkmrks.ui.screens.detail.BookmarkDetailScreen
 import io.github.vossiversuchtsmal.bkmrks.ui.screens.detail.BookmarkDetailViewModel
@@ -15,15 +13,7 @@ import io.github.vossiversuchtsmal.bkmrks.ui.screens.edit.EditBookmarkScreen
 import io.github.vossiversuchtsmal.bkmrks.ui.screens.list.BookmarkListScreen
 import io.github.vossiversuchtsmal.bkmrks.ui.screens.login.LoginScreen
 import io.github.vossiversuchtsmal.bkmrks.ui.screens.settings.SettingsScreen
-import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.stateIn
-import javax.inject.Inject
-
-@HiltViewModel
-class TasksViewModel @Inject constructor(tasksPref: TasksPreference) : ViewModel() {
-    val tasksEnabled = tasksPref.enabled.stateIn(viewModelScope, SharingStarted.Eagerly, false)
-}
+import io.github.vossiversuchtsmal.bkmrks.update.WhatsNewViewModel
 
 object Routes {
     const val APP_LOCK = "app_lock"
@@ -45,9 +35,7 @@ fun BookmarksNavHost(
 ) {
     val navController   = rememberNavController()
     val authVm: AuthViewModel = hiltViewModel()
-    val tasksVm: TasksViewModel = hiltViewModel()
-    val authState    by authVm.authState.collectAsState()
-    val tasksEnabled by tasksVm.tasksEnabled.collectAsState()
+    val authState by authVm.authState.collectAsState()
 
     val startDest = when {
         !authState.isLoggedIn      -> Routes.LOGIN
@@ -87,6 +75,8 @@ fun BookmarksNavHost(
                 onOpen     = { id -> navController.navigate(Routes.detail(id)) },
                 onSettings = { navController.navigate(Routes.SETTINGS) },
             )
+            val whatsNew: WhatsNewViewModel = hiltViewModel()
+            if (whatsNew.visible) WhatsNewDialog(onDismiss = whatsNew::dismiss)
         }
 
         composable(
@@ -101,7 +91,6 @@ fun BookmarksNavHost(
                 BookmarkDetailScreen(
                     url          = bm.url,
                     title        = bm.title,
-                    tasksEnabled = tasksEnabled,
                     onBack       = { navController.popBackStack() },
                     onEdit       = {
                         navController.navigate(Routes.edit(id)) {
@@ -120,7 +109,6 @@ fun BookmarksNavHost(
             EditBookmarkScreen(
                 prefillUrl   = if (bookmarkId == -1L) sharedUrl else null,
                 prefillTitle = if (bookmarkId == -1L) sharedTitle else null,
-                tasksEnabled = tasksEnabled,
                 onSaved      = { navController.popBackStack() },
                 onDismiss    = { navController.popBackStack() },
             )

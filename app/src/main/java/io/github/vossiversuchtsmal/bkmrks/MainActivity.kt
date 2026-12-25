@@ -11,7 +11,6 @@ import io.github.vossiversuchtsmal.bkmrks.settings.AppPreferences
 import io.github.vossiversuchtsmal.bkmrks.ui.BookmarksNavHost
 import io.github.vossiversuchtsmal.bkmrks.ui.theme.BookmarksTheme
 import io.github.vossiversuchtsmal.bkmrks.ui.theme.ColorProfile
-import io.github.vossiversuchtsmal.bkmrks.ui.theme.FontPreference
 import io.github.vossiversuchtsmal.bkmrks.ui.theme.TextScalePreference
 import io.github.vossiversuchtsmal.bkmrks.ui.theme.ThemeRepository
 import dagger.hilt.android.AndroidEntryPoint
@@ -22,7 +21,6 @@ class MainActivity : AppCompatActivity() {
 
     @Inject lateinit var themeRepository: ThemeRepository
     @Inject lateinit var textScalePreference: TextScalePreference
-    @Inject lateinit var fontPreference: FontPreference
     @Inject lateinit var appPreferences: AppPreferences
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -37,12 +35,10 @@ class MainActivity : AppCompatActivity() {
             val textScale      by textScalePreference.textScale.collectAsStateWithLifecycle(
                 initialValue = io.github.vossiversuchtsmal.bkmrks.ui.theme.TextScale.DEFAULT
             )
-            val useCustomFont  by fontPreference.useCustomFont.collectAsStateWithLifecycle(initialValue = false)
             val profile        by appPreferences.colorProfile.collectAsStateWithLifecycle(initialValue = ColorProfile.EMBER)
             BookmarksTheme(
                 isDark        = isDark,
                 textScale     = textScale.multiplier,
-                useCustomFont = useCustomFont,
                 profile       = profile,
             ) {
                 BookmarksNavHost(

@@ -23,8 +23,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import io.github.vossiversuchtsmal.bkmrks.R
-import io.github.vossiversuchtsmal.bkmrks.ui.components.RemindMeButton
 import io.github.vossiversuchtsmal.bkmrks.ui.openInBrowser
+import io.github.vossiversuchtsmal.bkmrks.ui.shareBookmark
 import io.github.vossiversuchtsmal.bkmrks.ui.theme.*
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -32,7 +32,6 @@ import io.github.vossiversuchtsmal.bkmrks.ui.theme.*
 fun BookmarkDetailScreen(
     url: String,
     title: String,
-    tasksEnabled: Boolean,
     onBack: () -> Unit,
     onEdit: () -> Unit,
 ) {
@@ -84,8 +83,10 @@ fun BookmarkDetailScreen(
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    RemindMeButton(bookmarkTitle = pageTitle, bookmarkUrl = url,
-                        tasksEnabled = tasksEnabled, iconOnly = true)
+                    IconButton(onClick = { shareBookmark(context, title, url) }) {
+                        Icon(Icons.Outlined.Share, stringResource(R.string.share),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                     IconButton(onClick = { openInBrowser(context, url) }) {
                         Icon(Icons.Outlined.OpenInBrowser, stringResource(R.string.open_in_browser),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant)

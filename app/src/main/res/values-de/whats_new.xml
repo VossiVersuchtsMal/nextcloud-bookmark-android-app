@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="changes_1_0_1">
+        <item>Lesezeichen mit anderen Apps teilen, über das Menü in der Liste oder in der geöffneten Seite</item>
+        <item>Diese Versionsliste, einmal nach jedem Update und jederzeit in den Einstellungen</item>
+        <item>Überschriften in derselben Schrift wie der Rest der App</item>
+        <item>Schalter für Schriften und Tasks.org entfernt. Teilen klappt auch mit Tasks.org.</item>
+    </string-array>
+    <string-array name="changes_1_0_0">
+        <item>Erste Version von Bkmrks</item>
+        <item>Ordner nach Anfangsbuchstaben, bessere Suche und Tag-Auswahl</item>
+        <item>Titel und Beschreibung kommen von der Webseite</item>
+        <item>Drei Farbprofile, jedes in Hell und Dunkel</item>
+        <item>Abgleich im Hintergrund</item>
+        <item>Selbst signierte Zertifikate nach deiner Bestätigung</item>
+        <item>Deutsch und Englisch</item>
+    </string-array>
+</resources>

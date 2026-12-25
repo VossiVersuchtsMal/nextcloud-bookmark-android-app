@@ -37,8 +37,8 @@ import io.github.vossiversuchtsmal.bkmrks.ui.components.FaviconImage
 import io.github.vossiversuchtsmal.bkmrks.ui.components.FolderLetterIndex
 import io.github.vossiversuchtsmal.bkmrks.ui.components.PillChip
 import io.github.vossiversuchtsmal.bkmrks.ui.components.PreviewImage
-import io.github.vossiversuchtsmal.bkmrks.ui.components.RemindMeButton
 import io.github.vossiversuchtsmal.bkmrks.ui.openInBrowser
+import io.github.vossiversuchtsmal.bkmrks.ui.shareBookmark
 import io.github.vossiversuchtsmal.bkmrks.ui.theme.*
 import io.github.vossiversuchtsmal.bkmrks.update.UpdateChecker
 
@@ -330,7 +330,6 @@ fun BookmarkListScreen(
                         } else {
                             BookmarkCard(
                                 bookmark         = bookmark,
-                                tasksEnabled     = state.tasksEnabled,
                                 isDark           = isDark,
                                 serverUrl        = state.serverUrl,
                                 authHeader       = state.authHeader,
@@ -433,13 +432,22 @@ private fun SectionHeader(label: String, count: Int, isDark: Boolean) {
     }
 }
 
+@Composable
+private fun ShareMenuItem(bookmark: BookmarkEntity, onClick: () -> Unit) {
+    val context = LocalContext.current
+    DropdownMenuItem(
+        text        = { Text(stringResource(R.string.share)) },
+        onClick     = { onClick(); shareBookmark(context, bookmark.title, bookmark.url) },
+        leadingIcon = { Icon(Icons.Outlined.Share, null) },
+    )
+}
+
 // ── Bookmark card ─────────────────────────────────────────────────────────────
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun BookmarkCard(
     bookmark: BookmarkEntity,
-    tasksEnabled: Boolean,
     isDark: Boolean,
     serverUrl: String,
     authHeader: String,
@@ -535,12 +543,6 @@ private fun BookmarkCard(
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                RemindMeButton(
-                    bookmarkTitle = bookmark.title,
-                    bookmarkUrl   = bookmark.url,
-                    tasksEnabled  = tasksEnabled,
-                    iconOnly      = true,
-                )
                 Box {
                     IconButton(onClick = { showMenu = true }, modifier = Modifier.size(32.dp)) {
                         Icon(Icons.Outlined.MoreVert, stringResource(R.string.more),
@@ -553,6 +555,7 @@ private fun BookmarkCard(
                             onClick     = { showMenu = false; onEdit() },
                             leadingIcon = { Icon(Icons.Outlined.Edit, null) },
                         )
+                        ShareMenuItem(bookmark, onClick = { showMenu = false })
                         DropdownMenuItem(
                             text        = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
                             onClick     = { showMenu = false; onDelete() },
@@ -635,6 +638,7 @@ private fun BookmarkPreviewCard(
                             onClick     = { showMenu = false; onEdit() },
                             leadingIcon = { Icon(Icons.Outlined.Edit, null) },
                         )
+                        ShareMenuItem(bookmark, onClick = { showMenu = false })
                         DropdownMenuItem(
                             text        = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
                             onClick     = { showMenu = false; onDelete() },

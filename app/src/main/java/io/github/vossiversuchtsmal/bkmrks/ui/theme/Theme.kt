@@ -55,9 +55,9 @@ private fun colorScheme(p: Palette, isDark: Boolean) =
 
 // ── Typography (expanded scale) ───────────────────────────────────────────────
 fun appTypography(multiplier: Float = 1.0f) = Typography(
-    displayLarge   = TextStyle(fontFamily = FontFamily.Serif, fontSize = 40.sp * multiplier, fontWeight = FontWeight.Normal, lineHeight = 48.sp * multiplier, letterSpacing = (-0.5).sp),
-    headlineLarge  = TextStyle(fontFamily = FontFamily.Serif, fontSize = 32.sp * multiplier, fontWeight = FontWeight.Normal, lineHeight = 40.sp * multiplier, letterSpacing = (-0.3).sp),
-    headlineMedium = TextStyle(fontFamily = FontFamily.Serif, fontSize = 24.sp * multiplier, fontWeight = FontWeight.Normal),
+    displayLarge   = TextStyle(fontFamily = FontFamily.SansSerif, fontSize = 40.sp * multiplier, fontWeight = FontWeight.SemiBold, lineHeight = 48.sp * multiplier, letterSpacing = (-0.5).sp),
+    headlineLarge  = TextStyle(fontFamily = FontFamily.SansSerif, fontSize = 30.sp * multiplier, fontWeight = FontWeight.SemiBold, lineHeight = 40.sp * multiplier, letterSpacing = (-0.3).sp),
+    headlineMedium = TextStyle(fontFamily = FontFamily.SansSerif, fontSize = 22.sp * multiplier, fontWeight = FontWeight.SemiBold),
     titleLarge     = TextStyle(fontFamily = FontFamily.SansSerif, fontSize = 16.sp * multiplier, fontWeight = FontWeight.SemiBold),
     titleMedium    = TextStyle(fontFamily = FontFamily.SansSerif, fontSize = 14.sp * multiplier, fontWeight = FontWeight.Medium),
     titleSmall     = TextStyle(fontFamily = FontFamily.SansSerif, fontSize = 12.sp * multiplier, fontWeight = FontWeight.Medium, letterSpacing = 0.1.sp),
@@ -72,18 +72,13 @@ fun appTypography(multiplier: Float = 1.0f) = Typography(
 fun BookmarksTheme(
     isDark: Boolean = true,
     textScale: Float = 1.0f,
-    useCustomFont: Boolean = false,
     profile: ColorProfile = ColorProfile.EMBER,
     content: @Composable () -> Unit,
 ) {
-    val typography = when {
-        useCustomFont -> appTypographyPaired(textScale)
-        else          -> appTypography(textScale)
-    }
     CompositionLocalProvider(LocalIsDark provides isDark, LocalColorProfile provides profile) {
         MaterialTheme(
             colorScheme = colorScheme(if (isDark) profile.dark else profile.light, isDark),
-            typography  = typography,
+            typography  = appTypography(textScale),
             content     = content,
         )
     }

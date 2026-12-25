@@ -32,6 +32,7 @@ import io.github.vossiversuchtsmal.bkmrks.update.UpdateChecker
 import io.github.vossiversuchtsmal.bkmrks.ui.openInBrowser
 import io.github.vossiversuchtsmal.bkmrks.sync.SyncWorker
 import io.github.vossiversuchtsmal.bkmrks.ui.components.AppLogoMark
+import io.github.vossiversuchtsmal.bkmrks.ui.components.WhatsNewDialog
 import io.github.vossiversuchtsmal.bkmrks.ui.theme.*
 
 @Composable
@@ -50,6 +51,9 @@ fun SettingsScreen(
     LaunchedEffect(state.loggedOut) {
         if (state.loggedOut) onLoggedOut()
     }
+
+    var showWhatsNew by remember { mutableStateOf(false) }
+    if (showWhatsNew) WhatsNewDialog(onDismiss = { showWhatsNew = false })
 
     Box(modifier = Modifier.fillMaxSize().background(bgBrush)) {
         Column(
@@ -191,17 +195,6 @@ fun SettingsScreen(
                 }
             }
 
-            Spacer(Modifier.height(16.dp))
-            SettingsCard(isDark) {
-                ToggleRow(
-                    icon     = Icons.Outlined.FontDownload,
-                    title    = "DM Serif + Inter Tight",
-                    subtitle = stringResource(R.string.font_info),
-                    checked  = state.useCustomFont,
-                    onCheckedChange = vm::setUseCustomFont,
-                )
-            }
-
             Spacer(Modifier.height(24.dp))
 
             // ── BOOKMARKS ─────────────────────────────────────────────────────
@@ -236,23 +229,6 @@ fun SettingsScreen(
                     subtitle = stringResource(R.string.confirm_delete_info),
                     checked  = state.confirmDelete,
                     onCheckedChange = vm::setConfirmDelete,
-                )
-            }
-
-            Spacer(Modifier.height(24.dp))
-            SectionLabel(stringResource(R.string.section_integrations))
-            Spacer(Modifier.height(8.dp))
-            SettingsCard(isDark) {
-                ToggleRow(
-                    icon     = Icons.Outlined.Alarm,
-                    title    = "Tasks.org",
-                    subtitle = if (state.tasksInstalled)
-                        stringResource(R.string.tasks_info)
-                    else
-                        stringResource(R.string.tasks_missing),
-                    checked  = state.tasksEnabled,
-                    enabled  = state.tasksInstalled,
-                    onCheckedChange = vm::toggleTasks,
                 )
             }
 
@@ -345,6 +321,13 @@ fun SettingsScreen(
                         )
                         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                     }
+                    SupportRow(
+                        icon     = Icons.Outlined.NewReleases,
+                        title    = stringResource(R.string.whats_new),
+                        subtitle = stringResource(R.string.whats_new_info),
+                        onClick  = { showWhatsNew = true },
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                     SupportRow(
                         icon     = Icons.Outlined.Code,
                         title    = stringResource(R.string.view_on_github),

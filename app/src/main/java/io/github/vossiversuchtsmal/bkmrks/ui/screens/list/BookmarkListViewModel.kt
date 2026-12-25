@@ -14,7 +14,6 @@ import io.github.vossiversuchtsmal.bkmrks.data.repository.BookmarkRepository
 import io.github.vossiversuchtsmal.bkmrks.network.CertificateTrust
 import io.github.vossiversuchtsmal.bkmrks.network.ServerCertificate
 import io.github.vossiversuchtsmal.bkmrks.settings.AppPreferences
-import io.github.vossiversuchtsmal.bkmrks.tasks.TasksPreference
 import io.github.vossiversuchtsmal.bkmrks.ui.theme.ThemeRepository
 import io.github.vossiversuchtsmal.bkmrks.ui.theme.ViewModePreference
 import io.github.vossiversuchtsmal.bkmrks.update.UpdateChecker
@@ -34,7 +33,6 @@ data class ListUiState(
     val searchQuery: String              = "",
     val isSyncing: Boolean               = false,
     val syncError: String?               = null,
-    val tasksEnabled: Boolean            = false,
     val isDark: Boolean                  = true,
     val serverUrl: String                = "",
     val authHeader: String               = "",
@@ -46,7 +44,6 @@ data class ListUiState(
 @HiltViewModel
 class BookmarkListViewModel @Inject constructor(
     private val repo: BookmarkRepository,
-    tasksPref: TasksPreference,
     private val themeRepo: ThemeRepository,
     private val authManager: AuthManager,
     private val viewModePref: ViewModePreference,
@@ -84,7 +81,6 @@ class BookmarkListViewModel @Inject constructor(
     )
 
     private class Settings(
-        val tasks: Boolean,
         val dark: Boolean,
         val cardView: Boolean,
         val openExternally: Boolean,
@@ -107,9 +103,9 @@ class BookmarkListViewModel @Inject constructor(
         .flowOn(Dispatchers.Default)
 
     private val settings = combine(
-        tasksPref.enabled, themeRepo.isDark, viewModePref.useCardView,
+        themeRepo.isDark, viewModePref.useCardView,
         preferences.openExternally, authManager.credentials,
-    ) { tasks, dark, cardView, external, creds -> Settings(tasks, dark, cardView, external, creds) }
+    ) { dark, cardView, external, creds -> Settings(dark, cardView, external, creds) }
 
     val uiState: StateFlow<ListUiState> = combine(
         content, settings, _isSyncing, _syncError,
@@ -122,7 +118,6 @@ class BookmarkListViewModel @Inject constructor(
             searchQuery      = content.filters.query,
             isSyncing        = syncing,
             syncError        = error,
-            tasksEnabled     = settings.tasks,
             isDark           = settings.dark,
             serverUrl        = settings.credentials?.serverUrl?.trimEnd('/') ?: "",
             authHeader       = settings.credentials?.let {

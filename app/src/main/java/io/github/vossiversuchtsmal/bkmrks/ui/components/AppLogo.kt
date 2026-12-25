@@ -19,7 +19,7 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.github.vossiversuchtsmal.bkmrks.ui.theme.InterTightFamily
+import io.github.vossiversuchtsmal.bkmrks.ui.theme.LogoFont
 import io.github.vossiversuchtsmal.bkmrks.ui.theme.palette
 
 // Keep in sync with res/drawable/ic_launcher_foreground.xml
@@ -62,7 +62,7 @@ fun AppLogo(modifier: Modifier = Modifier) {
             if (showName) Text(
                 text       = "Bkmrks",
                 color      = MaterialTheme.colorScheme.onBackground,
-                fontFamily = InterTightFamily,
+                fontFamily = LogoFont,
                 fontWeight = FontWeight.Bold,
                 fontSize   = fontSize,
                 maxLines   = 1,

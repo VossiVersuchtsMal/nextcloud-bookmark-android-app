@@ -8,6 +8,7 @@
     <string name="create">Create</string>
     <string name="save">Save</string>
     <string name="edit">Edit</string>
+    <string name="share">Share</string>
     <string name="delete">Delete</string>
     <string name="more">More</string>
     <string name="settings">Settings</string>
@@ -89,12 +90,6 @@
     <string name="unlock_touch">Touch to unlock</string>
     <string name="unlock_failed">Authentication failed</string>
 
-    <!-- Tasks.org -->
-    <string name="add_to_tasks">Add to Tasks.org</string>
-    <string name="task_title">Read: %1$s</string>
-    <string name="tasks_info">Add bookmarks as reminders in Tasks.org</string>
-    <string name="tasks_missing">Tasks.org is not installed</string>
-
     <!-- Settings -->
     <string name="section_account">Account</string>
     <string name="connected_to">Connected to</string>
@@ -116,13 +111,11 @@
     <string name="text_size_default">Default</string>
     <string name="text_size_large">Large</string>
     <string name="text_size_extra_large">Extra large</string>
-    <string name="font_info">Use custom font pairing instead of system fonts</string>
     <string name="section_bookmarks">Bookmarks</string>
     <string name="confirm_delete">Ask before deleting</string>
     <string name="confirm_delete_info">Otherwise bookmarks are deleted right away, also in Nextcloud</string>
     <string name="open_externally">Open in default browser</string>
     <string name="open_externally_info">Open bookmarks in your browser instead of inside Bkmrks</string>
-    <string name="section_integrations">Integrations</string>
     <string name="section_sync">Sync</string>
     <string name="background_sync">Background sync</string>
     <string name="background_sync_info">About every %1$d hours, when there is a connection</string>
@@ -178,4 +171,7 @@
     <string name="update_failed">Check failed. Tap to try again.</string>
     <string name="update_none">No newer version found. Tap to check again.</string>
     <string name="update_check_now">Tap to check for updates</string>
+    <string name="whats_new">What’s new</string>
+    <string name="whats_new_info">Changes in each version</string>
+    <string name="close">Close</string>
 </resources>

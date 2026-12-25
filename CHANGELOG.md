@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.1 (not released yet)
+
+### New
+
+- Bookmarks can be shared with other apps, from the menu in the list and from the page view
+- List of versions with their changes, shown once after an update and available in Settings
+
+### Changed
+
+- Titles use the same font as the rest of the app
+- The font switch in Settings is removed; it made almost no visible difference
+- The Tasks.org switch is removed. The share button works with Tasks.org and other task apps.
+
 ## 1.0.0 (2026-12-25)
 
 First version of Bkmrks. It is based on Merk 1.3.0 by Andrei Barburas; this list shows what is different.

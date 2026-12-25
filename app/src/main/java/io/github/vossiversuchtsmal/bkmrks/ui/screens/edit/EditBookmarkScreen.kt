@@ -27,7 +27,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import io.github.vossiversuchtsmal.bkmrks.R
 import io.github.vossiversuchtsmal.bkmrks.data.FolderTree
 import io.github.vossiversuchtsmal.bkmrks.network.PageInfoFetcher
-import io.github.vossiversuchtsmal.bkmrks.ui.components.RemindMeButton
 import io.github.vossiversuchtsmal.bkmrks.ui.theme.*
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -35,7 +34,6 @@ import io.github.vossiversuchtsmal.bkmrks.ui.theme.*
 fun EditBookmarkScreen(
     prefillUrl:   String? = null,
     prefillTitle: String? = null,
-    tasksEnabled: Boolean = false,
     onSaved:   () -> Unit,
     onDismiss: () -> Unit,
     vm: EditBookmarkViewModel = hiltViewModel(),
@@ -281,13 +279,6 @@ fun EditBookmarkScreen(
                 selectedId  = state.folderId,
                 onSelect    = { vm.onFolderSelected(it) },
                 onNewFolder = { vm.showNewFolderDialog() },
-            )
-
-            RemindMeButton(
-                bookmarkTitle = state.title,
-                bookmarkUrl   = state.url,
-                tasksEnabled  = tasksEnabled,
-                iconOnly      = false,
             )
 
             Spacer(Modifier.height(48.dp))
