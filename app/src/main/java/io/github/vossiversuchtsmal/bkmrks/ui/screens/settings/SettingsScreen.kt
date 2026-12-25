@@ -1,7 +1,5 @@
 package io.github.vossiversuchtsmal.bkmrks.ui.screens.settings
 
-import android.content.Intent
-import android.net.Uri
 import android.text.format.DateUtils
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatDelegate
@@ -30,6 +28,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import io.github.vossiversuchtsmal.bkmrks.R
+import io.github.vossiversuchtsmal.bkmrks.update.UpdateChecker
+import io.github.vossiversuchtsmal.bkmrks.ui.openInBrowser
 import io.github.vossiversuchtsmal.bkmrks.sync.SyncWorker
 import io.github.vossiversuchtsmal.bkmrks.ui.components.AppLogoMark
 import io.github.vossiversuchtsmal.bkmrks.ui.theme.*
@@ -41,6 +41,7 @@ fun SettingsScreen(
     vm: SettingsViewModel = hiltViewModel(),
 ) {
     val state   by vm.uiState.collectAsState()
+    val update by vm.update.collectAsState()
     val context = LocalContext.current
     val isDark  = LocalIsDark.current
 
@@ -303,15 +304,41 @@ fun SettingsScreen(
             SectionLabel(stringResource(R.string.section_support))
             Spacer(Modifier.height(8.dp))
             SettingsCard(isDark) {
+                ToggleRow(
+                    icon     = Icons.Outlined.SystemUpdate,
+                    title    = stringResource(R.string.update_check),
+                    subtitle = stringResource(R.string.update_check_info),
+                    checked  = update.enabled,
+                    onCheckedChange = vm::setUpdateCheck,
+                )
+            }
+
+            Spacer(Modifier.height(16.dp))
+            SettingsCard(isDark) {
                 Column {
+                    if (update.enabled) {
+                        SupportRow(
+                            icon     = Icons.Outlined.Info,
+                            title    = stringResource(R.string.version, update.installed),
+                            subtitle = update.available?.let { stringResource(R.string.update_available, it) }
+                                ?: stringResource(when {
+                                    update.isChecking    -> R.string.update_checking
+                                    update.failed        -> R.string.update_failed
+                                    update.checkedBefore -> R.string.update_none
+                                    else                 -> R.string.update_check_now
+                                }),
+                            onClick  = {
+                                if (update.available == null) vm.checkForUpdate()
+                                else openInBrowser(context, UpdateChecker.DOWNLOAD_PAGE)
+                            },
+                        )
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                    }
                     SupportRow(
                         icon     = Icons.Outlined.Code,
                         title    = stringResource(R.string.view_on_github),
                         subtitle = stringResource(R.string.view_on_github_info),
-                        onClick  = {
-                            context.startActivity(Intent(Intent.ACTION_VIEW,
-                                Uri.parse("https://github.com/VossiVersuchtsMal/nextcloud-bookmark-android-app")))
-                        },
+                        onClick  = { openInBrowser(context, UpdateChecker.PROJECT_PAGE) },
                     )
                 }
             }

@@ -15,6 +15,7 @@ import io.github.vossiversuchtsmal.bkmrks.settings.AppPreferences
 import io.github.vossiversuchtsmal.bkmrks.tasks.TasksPreference
 import io.github.vossiversuchtsmal.bkmrks.ui.theme.ThemeRepository
 import io.github.vossiversuchtsmal.bkmrks.ui.theme.ViewModePreference
+import io.github.vossiversuchtsmal.bkmrks.update.UpdateChecker
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -47,7 +48,8 @@ class BookmarkListViewModel @Inject constructor(
     private val themeRepo: ThemeRepository,
     authManager: AuthManager,
     private val viewModePref: ViewModePreference,
-    preferences: AppPreferences,
+    private val preferences: AppPreferences,
+    private val updates: UpdateChecker,
 ) : ViewModel() {
 
     /**
@@ -123,6 +125,10 @@ class BookmarkListViewModel @Inject constructor(
     val tags: StateFlow<List<String>> =
         repo.observeTags().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    /** A newer version of the app that the user has not dismissed yet. */
+    val newVersion: StateFlow<String?> =
+        updates.announced.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     init { sync() }
 
     fun onSearchChanged(q: String) {
@@ -160,6 +166,14 @@ class BookmarkListViewModel @Inject constructor(
             repo.sync().onFailure { _syncError.value = it.message ?: it.javaClass.simpleName }
             _isSyncing.value = false
         }
+    }
+
+    fun checkForUpdate() {
+        viewModelScope.launch { updates.checkIfDue() }
+    }
+
+    fun dismissUpdate(version: String) {
+        viewModelScope.launch { preferences.setDismissedVersion(version) }
     }
 
     fun dismissSyncError() { _syncError.value = null }

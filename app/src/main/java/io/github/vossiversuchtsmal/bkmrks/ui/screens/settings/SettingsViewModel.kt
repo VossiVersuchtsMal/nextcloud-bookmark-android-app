@@ -14,6 +14,7 @@ import io.github.vossiversuchtsmal.bkmrks.ui.theme.FontPreference
 import io.github.vossiversuchtsmal.bkmrks.ui.theme.TextScale
 import io.github.vossiversuchtsmal.bkmrks.ui.theme.TextScalePreference
 import io.github.vossiversuchtsmal.bkmrks.ui.theme.ThemeRepository
+import io.github.vossiversuchtsmal.bkmrks.update.UpdateChecker
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.*
@@ -40,6 +41,15 @@ data class SettingsUiState(
     val loggedOut: Boolean          = false,
 )
 
+data class UpdateUiState(
+    val installed: String    = "",
+    val enabled: Boolean     = true,
+    val available: String?   = null,
+    val checkedBefore: Boolean = false,
+    val isChecking: Boolean  = false,
+    val failed: Boolean      = false,
+)
+
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -50,6 +60,7 @@ class SettingsViewModel @Inject constructor(
     private val fontPref: FontPreference,
     private val themeRepo: ThemeRepository,
     private val preferences: AppPreferences,
+    private val updates: UpdateChecker,
 ) : ViewModel() {
 
     private val _syncing    = MutableStateFlow(false)
@@ -91,6 +102,28 @@ class SettingsViewModel @Inject constructor(
             syncFailed     = failed,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
+
+    private val _checking    = MutableStateFlow(false)
+    private val _checkFailed = MutableStateFlow(false)
+
+    val update: StateFlow<UpdateUiState> = combine(
+        preferences.updateCheck, updates.available, preferences.lastUpdateCheck, _checking, _checkFailed,
+    ) { enabled, available, lastCheck, checking, failed ->
+        UpdateUiState(updates.installedVersion, enabled, available, lastCheck != null, checking, failed)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UpdateUiState(updates.installedVersion))
+
+    fun setUpdateCheck(enabled: Boolean) {
+        viewModelScope.launch { preferences.setUpdateCheck(enabled) }
+    }
+
+    fun checkForUpdate() {
+        if (_checking.value) return
+        viewModelScope.launch {
+            _checking.value = true
+            _checkFailed.value = !updates.checkNow()
+            _checking.value = false
+        }
+    }
 
     fun toggleBiometric(enabled: Boolean) {
         viewModelScope.launch { authManager.setBiometricEnabled(enabled) }

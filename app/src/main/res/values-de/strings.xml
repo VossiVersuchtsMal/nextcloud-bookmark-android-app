@@ -149,4 +149,16 @@
         <item quantity="one">Lesezeichen</item>
         <item quantity="other">Lesezeichen</item>
     </plurals>
+
+    <!-- Updates -->
+    <string name="update_available">Version %1$s ist verfügbar</string>
+    <string name="update_open">Antippen, um die Downloadseite zu öffnen</string>
+    <string name="update_dismiss">Diese Version ausblenden</string>
+    <string name="version">Version %1$s</string>
+    <string name="update_check">Nach Updates suchen</string>
+    <string name="update_check_info">Fragt einmal am Tag bei GitHub nach einer neuen Version</string>
+    <string name="update_checking">Suche läuft…</string>
+    <string name="update_failed">Suche fehlgeschlagen. Antippen für neuen Versuch.</string>
+    <string name="update_none">Keine neuere Version gefunden. Antippen, um erneut zu suchen.</string>
+    <string name="update_check_now">Antippen, um nach Updates zu suchen</string>
 </resources>

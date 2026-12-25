@@ -22,6 +22,10 @@ class AppPreferences @Inject constructor(
     private val OPEN_EXTERNALLY = booleanPreferencesKey("open_externally")
     private val FETCH_PAGE_INFO = booleanPreferencesKey("fetch_page_info")
     private val LAST_SYNC       = longPreferencesKey("last_sync")
+    private val UPDATE_CHECK      = booleanPreferencesKey("update_check")
+    private val LAST_UPDATE_CHECK = longPreferencesKey("last_update_check")
+    private val LATEST_VERSION    = stringPreferencesKey("latest_version")
+    private val DISMISSED_VERSION = stringPreferencesKey("dismissed_version")
 
     val colorProfile: Flow<ColorProfile> = dataStore.data.map { ColorProfile.fromKey(it[COLOR_PROFILE]) }
     val backgroundSync: Flow<Boolean>    = dataStore.data.map { it[BACKGROUND_SYNC] ?: true }
@@ -33,11 +37,27 @@ class AppPreferences @Inject constructor(
     /** Time of the last successful sync in milliseconds, or null if there was none. */
     val lastSync: Flow<Long?> = dataStore.data.map { it[LAST_SYNC] }
 
+    val updateCheck: Flow<Boolean>      = dataStore.data.map { it[UPDATE_CHECK] ?: true }
+    val lastUpdateCheck: Flow<Long?>    = dataStore.data.map { it[LAST_UPDATE_CHECK] }
+    val latestVersion: Flow<String?>    = dataStore.data.map { it[LATEST_VERSION] }
+    val dismissedVersion: Flow<String?> = dataStore.data.map { it[DISMISSED_VERSION] }
+
     suspend fun setColorProfile(profile: ColorProfile) = set(COLOR_PROFILE, profile.key)
     suspend fun setBackgroundSync(enabled: Boolean)    = set(BACKGROUND_SYNC, enabled)
     suspend fun setOpenExternally(enabled: Boolean)    = set(OPEN_EXTERNALLY, enabled)
     suspend fun setFetchPageInfo(enabled: Boolean)     = set(FETCH_PAGE_INFO, enabled)
     suspend fun setLastSync(millis: Long)              = set(LAST_SYNC, millis)
+    suspend fun setUpdateCheck(enabled: Boolean)       = set(UPDATE_CHECK, enabled)
+    suspend fun setDismissedVersion(version: String)   = set(DISMISSED_VERSION, version)
+
+    /** [latest] is null if nothing has been released. */
+    suspend fun setUpdateResult(latest: String?, checkedAt: Long) {
+        dataStore.edit {
+            it[LAST_UPDATE_CHECK] = checkedAt
+            if (latest == null) it.remove(LATEST_VERSION) else it[LATEST_VERSION] = latest
+        }
+    }
+
     suspend fun clearLastSync() { dataStore.edit { it.remove(LAST_SYNC) } }
 
     private suspend fun <T> set(key: Preferences.Key<T>, value: T) {

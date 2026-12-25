@@ -22,6 +22,7 @@ Bkmrks verbindet sich mit deiner eigenen Nextcloud, um Lesezeichen zu speichern,
 - **Links öffnen** in der App oder im Standardbrowser
 - **App-Sperre** mit Fingerabdruck, Gesicht oder Geräte-PIN
 - **Erinnerungen** über [Tasks.org](https://tasks.org)
+- **Update-Hinweis**, sobald hier auf GitHub eine neue Version bereitliegt
 - **Deutsch und Englisch**
 
 <p align="center">

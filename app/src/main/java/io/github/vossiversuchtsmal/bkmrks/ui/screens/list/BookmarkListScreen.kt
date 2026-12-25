@@ -39,6 +39,7 @@ import io.github.vossiversuchtsmal.bkmrks.ui.components.PreviewImage
 import io.github.vossiversuchtsmal.bkmrks.ui.components.RemindMeButton
 import io.github.vossiversuchtsmal.bkmrks.ui.openInBrowser
 import io.github.vossiversuchtsmal.bkmrks.ui.theme.*
+import io.github.vossiversuchtsmal.bkmrks.update.UpdateChecker
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -51,12 +52,15 @@ fun BookmarkListScreen(
 ) {
     val state by vm.uiState.collectAsState()
     val tags  by vm.tags.collectAsState()
+    val newVersion by vm.newVersion.collectAsState()
     val isDark = state.isDark
     val context = LocalContext.current
     val folderTitle = state.selectedFolderId?.let { id -> state.folders.find { it.id == id }?.title }
     val open: (BookmarkEntity) -> Unit = { bookmark ->
         if (!state.openExternally || !openInBrowser(context, bookmark.url)) onOpen(bookmark.id)
     }
+
+    LaunchedEffect(Unit) { vm.checkForUpdate() }
 
     val bgBrush = Brush.verticalGradient(listOf(palette.background, palette.surface, palette.surfaceHigh))
 
@@ -137,6 +141,16 @@ fun BookmarkListScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+            }
+
+            // ── New version ───────────────────────────────────────────────────
+            newVersion?.let { version ->
+                UpdateBanner(
+                    version   = version,
+                    onOpen    = { openInBrowser(context, UpdateChecker.DOWNLOAD_PAGE) },
+                    onDismiss = { vm.dismissUpdate(version) },
+                )
+                Spacer(Modifier.height(12.dp))
             }
 
             // ── Search pill with BasicTextField ───────────────────────────────
@@ -317,6 +331,40 @@ fun BookmarkListScreen(
             shape          = RoundedCornerShape(18.dp),
         ) {
             Icon(Icons.Outlined.Add, stringResource(R.string.add_bookmark), modifier = Modifier.size(28.dp))
+        }
+    }
+}
+
+// ── New version ──────────────────────────────────────────────────────────────
+
+@Composable
+private fun UpdateBanner(version: String, onOpen: () -> Unit, onDismiss: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f))
+            .clickable(onClick = onOpen)
+            .padding(start = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Outlined.SystemUpdate, null,
+            tint     = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f).padding(vertical = 10.dp)) {
+            Text(stringResource(R.string.update_available, version),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onBackground)
+            Text(stringResource(R.string.update_open),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        IconButton(onClick = onDismiss) {
+            Icon(Icons.Outlined.Close, stringResource(R.string.update_dismiss),
+                tint     = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp))
         }
     }
 }

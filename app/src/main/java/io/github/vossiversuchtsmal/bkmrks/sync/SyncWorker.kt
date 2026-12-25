@@ -9,6 +9,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import io.github.vossiversuchtsmal.bkmrks.data.repository.BookmarkRepository
+import io.github.vossiversuchtsmal.bkmrks.update.UpdateChecker
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -22,14 +23,14 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
     @InstallIn(SingletonComponent::class)
     interface Dependencies {
         fun repository(): BookmarkRepository
+        fun updateChecker(): UpdateChecker
     }
 
     override suspend fun doWork(): Result {
-        val repo = EntryPointAccessors
-            .fromApplication(applicationContext, Dependencies::class.java)
-            .repository()
+        val dependencies = EntryPointAccessors.fromApplication(applicationContext, Dependencies::class.java)
+        dependencies.updateChecker().checkIfDue()
         return when {
-            repo.sync().isSuccess    -> Result.success()
+            dependencies.repository().sync().isSuccess    -> Result.success()
             runAttemptCount < 3      -> Result.retry()
             else                     -> Result.failure()
         }
