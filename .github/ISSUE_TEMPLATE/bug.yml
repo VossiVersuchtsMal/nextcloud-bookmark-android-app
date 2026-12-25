@@ -1,0 +1,28 @@
+name: Problem / Fehler
+description: Something does not work / Etwas funktioniert nicht
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This page is public. Please leave out passwords and the address of your server.
+        Diese Seite ist öffentlich. Bitte keine Passwörter und keine Serveradresse angeben.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens, and what did you expect? / Was passiert, und was hast du erwartet?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to get there / Schritte dorthin
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: Bkmrks version and Android version / Bkmrks-Version und Android-Version
+      description: The Bkmrks version is at the bottom of Settings / Die Bkmrks-Version steht unten in den Einstellungen
+    validations:
+      required: true

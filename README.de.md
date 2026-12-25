@@ -57,7 +57,7 @@ Du brauchst JDK 17 oder 21 und das Android SDK.
 
 ## Fehler und Ideen
 
-Bitte als [Issue](https://github.com/VossiVersuchtsMal/nextcloud-bookmark-android-app/issues) melden. Alle Änderungen stehen im [Changelog](CHANGELOG.md) (englisch).
+Bitte als [Issue](https://github.com/VossiVersuchtsMal/nextcloud-bookmark-android-app/issues) melden. Was geplant ist, zeigt die [Roadmap](ROADMAP.md), alle Änderungen stehen im [Changelog](CHANGELOG.md) (beide englisch).
 
 ## Lizenz und Herkunft
 
