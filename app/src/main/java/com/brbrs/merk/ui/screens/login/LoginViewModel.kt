@@ -1,8 +1,11 @@
 package com.brbrs.merk.ui.screens.login
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.brbrs.merk.R
 import com.brbrs.merk.auth.AuthManager
+import com.brbrs.merk.auth.LoginException
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -10,13 +13,16 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/** Message that is translated when it is shown. */
+data class LoginError(@StringRes val message: Int, val detail: String = "")
+
 data class LoginUiState(
     val serverUrl: String  = "",
     val isLoading: Boolean = false,
     val isPolling: Boolean = false,
     val loginUrl: String?  = null,
     val loggedIn: Boolean  = false,
-    val error: String?     = null,
+    val error: LoginError? = null,
 )
 
 @HiltViewModel
@@ -42,13 +48,17 @@ class LoginViewModel @Inject constructor(
                     _uiState.update { it.copy(isLoading = false, isPolling = true, loginUrl = init.loginUrl) }
                     authManager.pollLoginFlow(init.pollEndpoint, init.token).fold(
                         onSuccess = { _uiState.update { it.copy(loggedIn = true, isPolling = false) } },
-                        onFailure = { e -> _uiState.update { it.copy(isPolling = false, error = e.message) } },
+                        onFailure = { e -> _uiState.update { it.copy(isPolling = false, error = e.toLoginError()) } },
                     )
                 },
                 onFailure = { e ->
-                    _uiState.update { it.copy(isLoading = false, error = "Could not connect: ${e.message}") }
+                    _uiState.update { it.copy(isLoading = false, error = e.toLoginError()) }
                 },
             )
         }
     }
+
+    private fun Throwable.toLoginError() =
+        if (this is LoginException) LoginError(messageRes, detail)
+        else LoginError(R.string.error_connection, message ?: javaClass.simpleName)
 }

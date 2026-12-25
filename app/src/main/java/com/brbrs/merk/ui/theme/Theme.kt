@@ -13,70 +13,45 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-// ── Dark palette (deeper, richer) ─────────────────────────────────────────────
-val NavyDeep        = Color(0xFF080C18)
-val NavyMid         = Color(0xFF0E1525)
-val NavySurface     = Color(0xFF161D30)
-val GlassWhite      = Color(0x14FFFFFF)
-val GlassBorder     = Color(0x1AFFFFFF)
-val GlassBorderCyan = Color(0x33E53935)
-val CyanPrimary     = Color(0xFFE53935)   // deep crimson — dark mode accent
-val CyanDim         = Color(0x99E53935)
-val SlateText       = Color(0xFF94A3B8)
-val SlateTextDim    = Color(0x66CBD5E1)
-val White           = Color(0xFFF1F5F9)
-val ErrorRed        = Color(0xFFFF6B6B)
-val GlowRed         = Color(0x33D32F2F)   // radial glow / ambient shadow tint — dark mode
-val GlowRedLight    = Color(0x15D32F2F)   // softer glow for light mode
-
-// ── Light palette (warm crimson-tinted) ───────────────────────────────────────
-val LightBg         = Color(0xFFFDF0F0)
-val LightSurface    = Color(0xFFFEF9F9)
-val LightSurface2   = Color(0xFFFAE0E0)
-val LightSurface3   = Color(0xFFF5CECE)
-val LightBorder     = Color(0x1A000000)
-val LightBorderMed  = Color(0x33C62828)
-val LightBorderSoft = Color(0x22C62828)
-val LightText       = Color(0xFF1E0808)
-val LightTextDim    = Color(0xFF7A3A3A)
-val LightTextDimmer = Color(0xFFADB5C4)
-val CyanLight       = Color(0xFFC62828)   // deep crimson — light mode accent
+// ── Colors that are the same in every profile ─────────────────────────────────
+val GlassBorder = Color(0x1AFFFFFF)
+val ErrorRed    = Color(0xFFFF6B6B)
+private val ErrorRedLight = Color(0xFFB3261E)
 
 // ── CompositionLocal ──────────────────────────────────────────────────────────
 val LocalIsDark = compositionLocalOf { true }
 
-// ── Color schemes ─────────────────────────────────────────────────────────────
-private val DarkColorScheme = darkColorScheme(
-    primary           = CyanPrimary,
-    onPrimary         = Color.White,
-    primaryContainer  = Color(0x1AE53935),
-    secondary         = SlateText,
-    onSecondary       = White,
-    background        = NavyDeep,
-    onBackground      = White,
-    surface           = NavyMid,
-    onSurface         = White,
-    surfaceVariant    = NavySurface,
-    onSurfaceVariant  = SlateText,
-    outline           = GlassBorder,
-    error             = ErrorRed,
-)
-
-private val LightColorScheme = lightColorScheme(
-    primary           = CyanLight,
-    onPrimary         = Color.White,
-    primaryContainer  = Color(0xFFFFCDD2),
-    secondary         = LightTextDim,
-    onSecondary       = Color.White,
-    background        = LightBg,
-    onBackground      = LightText,
-    surface           = LightSurface,
-    onSurface         = LightText,
-    surfaceVariant    = LightSurface2,
-    onSurfaceVariant  = LightTextDim,
-    outline           = LightBorderSoft,
-    error             = ErrorRed,
-)
+// ── Color scheme ──────────────────────────────────────────────────────────────
+private fun colorScheme(p: Palette, isDark: Boolean) =
+    if (isDark) darkColorScheme(
+        primary          = p.accent,
+        onPrimary        = p.onAccent,
+        primaryContainer = p.accent.copy(alpha = 0.10f),
+        secondary        = p.textDim,
+        onSecondary      = p.text,
+        background       = p.background,
+        onBackground     = p.text,
+        surface          = p.surface,
+        onSurface        = p.text,
+        surfaceVariant   = p.surfaceHigh,
+        onSurfaceVariant = p.textDim,
+        outline          = GlassBorder,
+        error            = ErrorRed,
+    ) else lightColorScheme(
+        primary          = p.accent,
+        onPrimary        = p.onAccent,
+        primaryContainer = p.accent.copy(alpha = 0.18f),
+        secondary        = p.textDim,
+        onSecondary      = Color.White,
+        background       = p.background,
+        onBackground     = p.text,
+        surface          = p.surface,
+        onSurface        = p.text,
+        surfaceVariant   = p.surfaceHigh,
+        onSurfaceVariant = p.textDim,
+        outline          = p.accent.copy(alpha = 0.13f),
+        error            = ErrorRedLight,
+    )
 
 // ── Typography (expanded scale) ───────────────────────────────────────────────
 fun merkTypography(multiplier: Float = 1.0f) = Typography(
@@ -98,15 +73,16 @@ fun BookmarksTheme(
     isDark: Boolean = true,
     textScale: Float = 1.0f,
     useCustomFont: Boolean = false,
+    profile: ColorProfile = ColorProfile.EMBER,
     content: @Composable () -> Unit,
 ) {
     val typography = when {
         useCustomFont -> merkTypographyPaired(textScale)
         else          -> merkTypography(textScale)
     }
-    CompositionLocalProvider(LocalIsDark provides isDark) {
+    CompositionLocalProvider(LocalIsDark provides isDark, LocalColorProfile provides profile) {
         MaterialTheme(
-            colorScheme = if (isDark) DarkColorScheme else LightColorScheme,
+            colorScheme = colorScheme(if (isDark) profile.dark else profile.light, isDark),
             typography  = typography,
             content     = content,
         )

@@ -12,9 +12,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
+import com.brbrs.merk.R
 import com.brbrs.merk.biometric.BiometricHelper
 import com.brbrs.merk.ui.components.AppLogo
 import com.brbrs.merk.ui.theme.*
@@ -26,16 +28,13 @@ fun AppLockScreen(onUnlocked: () -> Unit) {
     val isDark   = LocalIsDark.current
     var error by remember { mutableStateOf<String?>(null) }
 
-    val bgBrush = if (isDark)
-        Brush.radialGradient(listOf(NavySurface, NavyDeep), radius = 1200f)
-    else
-        Brush.radialGradient(listOf(LightSurface2, LightBg), radius = 1200f)
+    val bgBrush = Brush.radialGradient(listOf(palette.surfaceHigh, palette.background), radius = 1200f)
 
     fun triggerBiometric() {
         BiometricHelper.prompt(
             activity  = activity,
-            title     = "Bkmrks",
-            subtitle  = "Unlock Bkmrks",
+            title     = context.getString(R.string.app_name),
+            subtitle  = context.getString(R.string.unlock_app),
             onSuccess = onUnlocked,
             onFail    = { msg -> error = msg },
         )
@@ -70,7 +69,7 @@ fun AppLockScreen(onUnlocked: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 AppLogo(modifier = Modifier.height(48.dp))
                 Text(
-                    error ?: "Touch the sensor to unlock",
+                    error ?: stringResource(R.string.unlock_hint),
                     style = MaterialTheme.typography.bodyMedium,
                     color = if (error != null) MaterialTheme.colorScheme.error
                             else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -87,13 +86,13 @@ fun AppLockScreen(onUnlocked: () -> Unit) {
                 contentAlignment = Alignment.Center,
             ) {
                 IconButton(onClick = { error = null; triggerBiometric() }) {
-                    Icon(Icons.Filled.Fingerprint, "Unlock",
+                    Icon(Icons.Filled.Fingerprint, stringResource(R.string.unlock),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(40.dp))
                 }
             }
 
-            Text("Touch to unlock", style = MaterialTheme.typography.labelSmall,
+            Text(stringResource(R.string.unlock_touch), style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f))
         }
     }

@@ -18,10 +18,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.brbrs.merk.R
 import com.brbrs.merk.ui.components.RemindMeButton
+import com.brbrs.merk.ui.openInBrowser
 import com.brbrs.merk.ui.theme.*
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -39,13 +42,10 @@ fun BookmarkDetailScreen(
     var progress  by remember { mutableFloatStateOf(0f) }
     var loading   by remember { mutableStateOf(true) }
 
-    val bgBrush = if (isDark)
-        Brush.verticalGradient(listOf(NavyDeep, NavyMid, NavySurface))
-    else
-        Brush.verticalGradient(listOf(LightBg, LightSurface, LightSurface2))
+    val bgBrush = Brush.verticalGradient(listOf(palette.background, palette.surface, palette.surfaceHigh))
 
-    val glowColor = if (isDark) GlowRed else GlowRedLight
-    val barBg     = if (isDark) NavyDeep.copy(alpha = 0.96f) else LightSurface
+    val glowColor = palette.glow
+    val barBg     = if (isDark) palette.background.copy(alpha = 0.96f) else palette.surface
 
     Box(modifier = Modifier.fillMaxSize().background(bgBrush)) {
 
@@ -75,7 +75,7 @@ fun BookmarkDetailScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Outlined.ArrowBack, "Back",
+                        Icon(Icons.Outlined.ArrowBack, stringResource(R.string.back),
                             tint = MaterialTheme.colorScheme.primary)
                     }
                     Column(modifier = Modifier.weight(1f)) {
@@ -96,14 +96,12 @@ fun BookmarkDetailScreen(
                     }
                     RemindMeButton(bookmarkTitle = pageTitle, bookmarkUrl = url,
                         tasksEnabled = tasksEnabled, iconOnly = true)
-                    IconButton(onClick = {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-                    }) {
-                        Icon(Icons.Outlined.OpenInBrowser, "Open in browser",
+                    IconButton(onClick = { openInBrowser(context, url) }) {
+                        Icon(Icons.Outlined.OpenInBrowser, stringResource(R.string.open_in_browser),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     IconButton(onClick = onEdit) {
-                        Icon(Icons.Outlined.Edit, "Edit",
+                        Icon(Icons.Outlined.Edit, stringResource(R.string.edit),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }

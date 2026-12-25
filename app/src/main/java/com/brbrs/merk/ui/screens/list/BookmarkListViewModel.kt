@@ -5,14 +5,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.brbrs.merk.auth.AuthCredentials
 import com.brbrs.merk.auth.AuthManager
+import com.brbrs.merk.data.BookmarkFilter
 import com.brbrs.merk.data.local.BookmarkEntity
 import com.brbrs.merk.data.local.FolderEntity
 import com.brbrs.merk.data.repository.BookmarkRepository
+import com.brbrs.merk.settings.AppPreferences
 import com.brbrs.merk.tasks.TasksPreference
 import com.brbrs.merk.ui.theme.ThemeRepository
 import com.brbrs.merk.ui.theme.ViewModePreference
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -32,16 +36,18 @@ data class ListUiState(
     val serverUrl: String                = "",
     val authHeader: String               = "",
     val useCardView: Boolean             = false,
+    val openExternally: Boolean          = false,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class BookmarkListViewModel @Inject constructor(
     private val repo: BookmarkRepository,
-    private val tasksPref: TasksPreference,
+    tasksPref: TasksPreference,
     private val themeRepo: ThemeRepository,
-    private val authManager: AuthManager,
+    authManager: AuthManager,
     private val viewModePref: ViewModePreference,
+    preferences: AppPreferences,
 ) : ViewModel() {
 
     /**
@@ -52,90 +58,89 @@ class BookmarkListViewModel @Inject constructor(
     var searchText by mutableStateOf("")
         private set
 
-    private val _searchQuery    = MutableStateFlow("")
-    private val _selectedTag    = MutableStateFlow<String?>(null)
-    private val _selectedFolder = MutableStateFlow<Long?>(null)
-    private val _isSyncing      = MutableStateFlow(false)
-    private val _syncError      = MutableStateFlow<String?>(null)
+    private data class Filters(
+        val query: String   = "",
+        val tag: String?    = null,
+        val folderId: Long? = null,
+    )
 
-    // Pre-combine filters (tag + folder + query) — stays within 5-flow limit
-    private val _filters = combine(
-        _searchQuery, _selectedTag, _selectedFolder,
-    ) { q, tag, folderId -> Triple(q, tag, folderId) }
+    private class Content(
+        val bookmarks: List<BookmarkEntity>,
+        val folders: List<FolderEntity>,
+        val filters: Filters,
+    )
 
-    private val _context = combine(
-        _filters, _isSyncing, _syncError, tasksPref.enabled, themeRepo.isDark,
-    ) { (q, tag, folderId), syncing, error, tasks, dark ->
-        QueryContext(
-            query    = q as String,
-            tag      = tag as String?,
-            folderId = folderId as Long?,
-            syncing  = syncing,
-            error    = error,
-            tasks    = tasks,
-            dark     = dark,
-            creds    = null,
-        )
-    }
+    private class Settings(
+        val tasks: Boolean,
+        val dark: Boolean,
+        val cardView: Boolean,
+        val openExternally: Boolean,
+        val credentials: AuthCredentials?,
+    )
+
+    private val _filters   = MutableStateFlow(Filters())
+    private val _isSyncing = MutableStateFlow(false)
+    private val _syncError = MutableStateFlow<String?>(null)
+
+    private val content = combine(
+        repo.observeAll(), repo.observeFolders(), _filters,
+    ) { bookmarks, folders, filters -> Content(bookmarks, folders, filters) }
+        .mapLatest { c ->
+            val visible = BookmarkFilter.apply(
+                c.bookmarks, c.folders, c.filters.query, c.filters.tag, c.filters.folderId,
+            )
+            Content(visible, c.folders, c.filters)
+        }
+        .flowOn(Dispatchers.Default)
+
+    private val settings = combine(
+        tasksPref.enabled, themeRepo.isDark, viewModePref.useCardView,
+        preferences.openExternally, authManager.credentials,
+    ) { tasks, dark, cardView, external, creds -> Settings(tasks, dark, cardView, external, creds) }
 
     val uiState: StateFlow<ListUiState> = combine(
-        _context, authManager.credentials, repo.observeFolders(), viewModePref.useCardView,
-    ) { ctx, creds, folders, cardView ->
-        ctx.copy(creds = creds, folders = folders, cardView = cardView)
-    }.flatMapLatest { ctx ->
-        val bookmarkFlow = when {
-            ctx.query.isNotBlank()  -> repo.search(ctx.query)
-            ctx.tag != null         -> repo.filterByTag(ctx.tag)
-            ctx.folderId != null    -> repo.filterByFolder(ctx.folderId)
-            else                    -> repo.observeAll()
-        }
-        bookmarkFlow.map { bms ->
-            ListUiState(
-                bookmarks        = bms,
-                folders          = ctx.folders,
-                selectedTag      = ctx.tag,
-                selectedFolderId = ctx.folderId,
-                searchQuery      = ctx.query,
-                isSyncing        = ctx.syncing,
-                syncError        = ctx.error,
-                tasksEnabled     = ctx.tasks,
-                isDark           = ctx.dark,
-                serverUrl        = ctx.creds?.serverUrl?.trimEnd('/') ?: "",
-                authHeader       = ctx.creds?.let {
-                    Credentials.basic(it.username, it.appPassword)
-                } ?: "",
-                useCardView      = ctx.cardView,
-            )
-        }
+        content, settings, _isSyncing, _syncError,
+    ) { content, settings, syncing, error ->
+        ListUiState(
+            bookmarks        = content.bookmarks,
+            folders          = content.folders,
+            selectedTag      = content.filters.tag,
+            selectedFolderId = content.filters.folderId,
+            searchQuery      = content.filters.query,
+            isSyncing        = syncing,
+            syncError        = error,
+            tasksEnabled     = settings.tasks,
+            isDark           = settings.dark,
+            serverUrl        = settings.credentials?.serverUrl?.trimEnd('/') ?: "",
+            authHeader       = settings.credentials?.let {
+                Credentials.basic(it.username, it.appPassword)
+            } ?: "",
+            useCardView      = settings.cardView,
+            openExternally   = settings.openExternally,
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ListUiState())
 
-    private val _tags = MutableStateFlow<List<String>>(emptyList())
-    val tags: StateFlow<List<String>> = _tags
+    val tags: StateFlow<List<String>> =
+        repo.observeTags().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    init {
-        sync()
-        viewModelScope.launch { _tags.value = repo.getAllTags() }
-    }
+    init { sync() }
 
     fun onSearchChanged(q: String) {
-        searchText         = q
-        _searchQuery.value = q
+        searchText = q
+        _filters.update { it.copy(query = q) }
     }
 
-    fun onTagSelected(tag: String?) {
-        _selectedTag.value    = if (_selectedTag.value == tag) null else tag
-        _selectedFolder.value = null  // clear folder when tag is picked
-    }
+    // Tag and folder exclude each other; picking the active one again clears it
+    fun onTagSelected(tag: String?) =
+        _filters.update { it.copy(tag = tag.takeIf { t -> t != it.tag }, folderId = null) }
 
-    fun onFolderSelected(folderId: Long?) {
-        _selectedFolder.value = if (_selectedFolder.value == folderId) null else folderId
-        _selectedTag.value    = null  // clear tag when folder is picked
-    }
+    fun onFolderSelected(folderId: Long?) =
+        _filters.update { it.copy(folderId = folderId.takeIf { f -> f != it.folderId }, tag = null) }
 
     fun onDeleteBookmark(id: Long) {
         viewModelScope.launch {
             repo.markForDelete(id)
-            repo.sync()
+            repo.syncInBackground()
         }
     }
 
@@ -152,24 +157,10 @@ class BookmarkListViewModel @Inject constructor(
         viewModelScope.launch {
             _isSyncing.value = true
             _syncError.value = null
-            repo.sync().onFailure { _syncError.value = it.message }
+            repo.sync().onFailure { _syncError.value = it.message ?: it.javaClass.simpleName }
             _isSyncing.value = false
-            _tags.value = repo.getAllTags()
         }
     }
 
     fun dismissSyncError() { _syncError.value = null }
 }
-
-private data class QueryContext(
-    val query:    String,
-    val tag:      String?,
-    val folderId: Long?,
-    val syncing:  Boolean,
-    val error:    String?,
-    val tasks:    Boolean,
-    val dark:     Boolean,
-    val creds:    com.brbrs.merk.auth.AuthCredentials?,
-    val folders:  List<com.brbrs.merk.data.local.FolderEntity> = emptyList(),
-    val cardView: Boolean = false,
-)

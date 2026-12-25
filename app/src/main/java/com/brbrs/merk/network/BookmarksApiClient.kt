@@ -19,6 +19,10 @@ import javax.inject.Singleton
 class BookmarksApiClient @Inject constructor(
     private val okHttpClient: OkHttpClient,
 ) {
+    private companion object {
+        const val ROOT_FOLDER = -1L
+    }
+
     private fun baseUrl(creds: AuthCredentials) =
         "${creds.serverUrl}/index.php/apps/bookmarks/public/rest/v2"
 
@@ -90,9 +94,23 @@ class BookmarksApiClient @Inject constructor(
                 put("title",       entity.title)
                 put("description", entity.description)
                 put("tags",        JSONArray(entity.tags.split(",").filter { it.isNotBlank() }))
+                changedFolders(creds, entity)?.let { put("folders", it) }
             }
             put("${baseUrl(creds)}/bookmark/${entity.id}", body, creds).getJSONObject("item").toEntity()
         }
+
+    /**
+     * A bookmark can be in several folders on the server, but the app only knows the first.
+     * Replaces that one and keeps the others. Returns null if the folder did not change.
+     */
+    private fun changedFolders(creds: AuthCredentials, entity: BookmarkEntity): JSONArray? {
+        val current = get("${baseUrl(creds)}/bookmark/${entity.id}", creds)
+            .getJSONObject("item").optJSONArray("folders") ?: JSONArray()
+        val ids = (0 until current.length()).map { current.getLong(it) }
+        val new = entity.folderId.takeIf { it > 0 } ?: ROOT_FOLDER
+        if (new in ids || (new == ROOT_FOLDER && ids.isEmpty())) return null
+        return JSONArray((listOf(new) + ids.drop(1)).distinct())
+    }
 
     suspend fun deleteBookmark(creds: AuthCredentials, id: Long) =
         withContext(Dispatchers.IO) {
@@ -129,9 +147,7 @@ class BookmarksApiClient @Inject constructor(
                 title          = obj.optString("title", ""),
                 parentFolderId = parentId,
             )
-            if (obj.has("children")) {
-                result += parseFolders(obj.getJSONArray("children"), obj.getLong("id"))
-            }
+            obj.optJSONArray("children")?.let { result += parseFolders(it, obj.getLong("id")) }
         }
         return result
     }
@@ -144,7 +160,7 @@ class BookmarksApiClient @Inject constructor(
                 append(arr.getString(i))
             }
         }
-        val folderId = optJSONArray("folders")?.optLong(0) ?: -1L
+        val folderId = optJSONArray("folders")?.optLong(0)?.takeIf { it > 0 } ?: ROOT_FOLDER
         return BookmarkEntity(
             id          = getLong("id"),
             url         = optString("url", ""),

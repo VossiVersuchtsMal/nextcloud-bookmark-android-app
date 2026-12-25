@@ -1,5 +1,147 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Bkmrks</string>
-    <string name="share_receive_label">Add to Bkmrks</string>
+    <string name="app_name" translatable="false">Bkmrks</string>
+
+    <!-- Common -->
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="create">Create</string>
+    <string name="save">Save</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="more">More</string>
+    <string name="settings">Settings</string>
+    <string name="folder">Folder</string>
+    <string name="no_folder">No folder</string>
+    <string name="new_folder">New folder</string>
+    <string name="tags">Tags</string>
+    <string name="no_results">No results</string>
+    <string name="open_in_browser">Open in browser</string>
+    <string name="error_connection">Could not connect: %1$s</string>
+
+    <!-- Color profiles -->
+    <string name="profile_ember">Ember</string>
+    <string name="profile_lagoon">Lagoon</string>
+    <string name="profile_violet">Violet</string>
+
+    <!-- List -->
+    <string name="search_hint">Search bookmarks…</string>
+    <string name="search_in">Search in %1$s…</string>
+    <string name="clear_search">Clear search</string>
+    <string name="filter_all">All</string>
+    <string name="all_bookmarks">All bookmarks</string>
+    <string name="results">Results</string>
+    <string name="no_bookmarks">No bookmarks here yet</string>
+    <string name="add_bookmark">Add bookmark</string>
+    <string name="sync">Sync</string>
+    <string name="status_syncing">syncing…</string>
+    <string name="status_synced">synced</string>
+    <string name="sync_failed">Sync failed: %1$s</string>
+    <string name="switch_to_list">Switch to list view</string>
+    <string name="switch_to_cards">Switch to card view</string>
+    <string name="switch_to_light">Switch to light</string>
+    <string name="switch_to_dark">Switch to dark</string>
+    <string name="expand_subfolders">Show subfolders of %1$s</string>
+    <string name="collapse_subfolders">Hide subfolders of %1$s</string>
+
+    <!-- Add and edit -->
+    <string name="save_to_app">Save to Bkmrks</string>
+    <string name="edit_bookmark">Edit bookmark</string>
+    <string name="bookmark_saved">Bookmark saved</string>
+    <string name="bookmark_updated">Bookmark updated</string>
+    <string name="shared_from_browser">Shared from browser</string>
+    <string name="url_label">URL *</string>
+    <string name="title_label">Title</string>
+    <string name="title_hint">Leave blank to use URL</string>
+    <string name="description_label">Description</string>
+    <string name="description_hint">Optional notes</string>
+    <string name="tag_hint">Search or add a tag…</string>
+    <string name="add_tag">Add tag</string>
+    <string name="remove_tag">Remove tag %1$s</string>
+    <string name="search_folder">Search folders…</string>
+    <string name="folder_name">Folder name</string>
+    <string name="create_inside">Create inside “%1$s”</string>
+    <string name="error_url_required">URL is required</string>
+    <string name="error_name_required">Name is required</string>
+    <string name="error_create_folder">Could not create the folder: %1$s</string>
+
+    <!-- Login -->
+    <string name="login_hint">Enter your Nextcloud server address</string>
+    <string name="login_url_label">Nextcloud URL</string>
+    <string name="login_url_example">https://cloud.yourdomain.com</string>
+    <string name="login_connect">Connect to Nextcloud</string>
+    <string name="login_approve">Approve the connection in your browser, then return here.</string>
+    <string name="login_server_required">Nextcloud server required</string>
+    <string name="login_server_info">Bkmrks is a client for Nextcloud Bookmarks. It requires a Nextcloud server to function. You can self-host one or sign up with a Nextcloud hosting partner.</string>
+    <string name="login_find_partner">Find a Nextcloud hosting partner →</string>
+    <string name="error_certificate">The server’s certificate is not trusted. If you use your own certificate authority, install it in the Android settings.</string>
+    <string name="error_unreachable">Server not found. Check the address and your connection.</string>
+    <string name="error_timeout">The server did not respond in time.</string>
+    <string name="error_refused">The server refused the connection.</string>
+    <string name="error_http">The server returned HTTP %1$s.</string>
+    <string name="error_not_nextcloud">Unexpected response. Is this a Nextcloud server?</string>
+    <string name="error_login_timeout">Login timed out. Please try again.</string>
+
+    <!-- App lock -->
+    <string name="unlock">Unlock</string>
+    <string name="unlock_app">Unlock Bkmrks</string>
+    <string name="unlock_hint">Touch the sensor to unlock</string>
+    <string name="unlock_touch">Touch to unlock</string>
+    <string name="unlock_failed">Authentication failed</string>
+
+    <!-- Tasks.org -->
+    <string name="add_to_tasks">Add to Tasks.org</string>
+    <string name="task_title">Read: %1$s</string>
+    <string name="tasks_info">Add bookmarks as reminders in Tasks.org</string>
+    <string name="tasks_missing">Tasks.org is not installed</string>
+
+    <!-- Settings -->
+    <string name="section_account">Account</string>
+    <string name="connected_to">Connected to</string>
+    <string name="sign_out">Sign out</string>
+    <string name="section_security">Security</string>
+    <string name="app_lock">App lock</string>
+    <string name="app_lock_info">Require biometrics when opening Bkmrks</string>
+    <string name="section_display">Display</string>
+    <string name="color_profile">Color profile</string>
+    <string name="color_profile_info">Each one in light and dark</string>
+    <string name="light">Light</string>
+    <string name="dark">Dark</string>
+    <string name="language">Language</string>
+    <string name="language_info">Language of the app</string>
+    <string name="language_system">System</string>
+    <string name="text_size">Text size</string>
+    <string name="text_size_info">Adjust the size of text throughout Bkmrks</string>
+    <string name="text_size_small">Small</string>
+    <string name="text_size_default">Default</string>
+    <string name="text_size_large">Large</string>
+    <string name="text_size_extra_large">Extra large</string>
+    <string name="font_info">Use custom font pairing instead of system fonts</string>
+    <string name="section_links">Links</string>
+    <string name="open_externally">Open in default browser</string>
+    <string name="open_externally_info">Open bookmarks in your browser instead of inside Bkmrks</string>
+    <string name="section_integrations">Integrations</string>
+    <string name="section_sync">Sync</string>
+    <string name="background_sync">Background sync</string>
+    <string name="background_sync_info">About every %1$d hours, when there is a connection</string>
+    <string name="manual_sync">Manual sync</string>
+    <string name="sync_now">Sync now</string>
+    <string name="syncing">Syncing…</string>
+    <string name="last_synced">Last synced: %1$s</string>
+    <string name="never_synced">Not synced yet</string>
+    <string name="sync_failed_short">Last attempt failed</string>
+    <string name="section_support">Support</string>
+    <string name="support_original">Support the original developer</string>
+    <string name="support_original_info">Bkmrks is based on Merk by Andrei Barburas</string>
+    <string name="original_app">Original app: Merk</string>
+    <string name="original_app_info">The project Bkmrks was forked from</string>
+    <string name="view_on_github">View on GitHub</string>
+    <string name="view_on_github_info">Report issues, request features, or contribute</string>
+    <string name="credits">Bkmrks · based on Merk 1.3.0 by Andrei Barburas · GPLv3</string>
+
+    <!-- Shown after the number -->
+    <plurals name="bookmarks">
+        <item quantity="one">bookmark</item>
+        <item quantity="other">bookmarks</item>
+    </plurals>
 </resources>

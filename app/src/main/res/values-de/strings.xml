@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Common -->
+    <string name="back">Zurück</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="create">Anlegen</string>
+    <string name="save">Speichern</string>
+    <string name="edit">Bearbeiten</string>
+    <string name="delete">Löschen</string>
+    <string name="more">Mehr</string>
+    <string name="settings">Einstellungen</string>
+    <string name="folder">Ordner</string>
+    <string name="no_folder">Kein Ordner</string>
+    <string name="new_folder">Neuer Ordner</string>
+    <string name="tags">Tags</string>
+    <string name="no_results">Keine Treffer</string>
+    <string name="open_in_browser">Im Browser öffnen</string>
+    <string name="error_connection">Verbindung fehlgeschlagen: %1$s</string>
+
+    <!-- Color profiles -->
+    <string name="profile_ember">Glut</string>
+    <string name="profile_lagoon">Lagune</string>
+    <string name="profile_violet">Violett</string>
+
+    <!-- List -->
+    <string name="search_hint">Lesezeichen suchen…</string>
+    <string name="search_in">In %1$s suchen…</string>
+    <string name="clear_search">Suche leeren</string>
+    <string name="filter_all">Alle</string>
+    <string name="all_bookmarks">Alle Lesezeichen</string>
+    <string name="results">Treffer</string>
+    <string name="no_bookmarks">Hier gibt es noch keine Lesezeichen</string>
+    <string name="add_bookmark">Lesezeichen hinzufügen</string>
+    <string name="sync">Abgleichen</string>
+    <string name="status_syncing">wird abgeglichen…</string>
+    <string name="status_synced">abgeglichen</string>
+    <string name="sync_failed">Abgleich fehlgeschlagen: %1$s</string>
+    <string name="switch_to_list">Zur Listenansicht wechseln</string>
+    <string name="switch_to_cards">Zur Kartenansicht wechseln</string>
+    <string name="switch_to_light">Zu Hell wechseln</string>
+    <string name="switch_to_dark">Zu Dunkel wechseln</string>
+    <string name="expand_subfolders">Unterordner von %1$s einblenden</string>
+    <string name="collapse_subfolders">Unterordner von %1$s ausblenden</string>
+
+    <!-- Add and edit -->
+    <string name="save_to_app">In Bkmrks speichern</string>
+    <string name="edit_bookmark">Lesezeichen bearbeiten</string>
+    <string name="bookmark_saved">Lesezeichen gespeichert</string>
+    <string name="bookmark_updated">Lesezeichen aktualisiert</string>
+    <string name="shared_from_browser">Aus dem Browser geteilt</string>
+    <string name="url_label">URL *</string>
+    <string name="title_label">Titel</string>
+    <string name="title_hint">Leer lassen, um die URL zu verwenden</string>
+    <string name="description_label">Beschreibung</string>
+    <string name="description_hint">Notizen (optional)</string>
+    <string name="tag_hint">Tag suchen oder neu anlegen…</string>
+    <string name="add_tag">Tag hinzufügen</string>
+    <string name="remove_tag">Tag %1$s entfernen</string>
+    <string name="search_folder">Ordner suchen…</string>
+    <string name="folder_name">Ordnername</string>
+    <string name="create_inside">In „%1$s“ anlegen</string>
+    <string name="error_url_required">Bitte eine URL eingeben</string>
+    <string name="error_name_required">Bitte einen Namen eingeben</string>
+    <string name="error_create_folder">Ordner konnte nicht angelegt werden: %1$s</string>
+
+    <!-- Login -->
+    <string name="login_hint">Gib die Adresse deiner Nextcloud ein</string>
+    <string name="login_url_label">Nextcloud-Adresse</string>
+    <string name="login_url_example">https://cloud.deinedomain.de</string>
+    <string name="login_connect">Mit Nextcloud verbinden</string>
+    <string name="login_approve">Bestätige die Verbindung im Browser und kehre dann hierher zurück.</string>
+    <string name="login_server_required">Nextcloud-Server erforderlich</string>
+    <string name="login_server_info">Bkmrks ist eine App für Nextcloud Bookmarks und braucht einen Nextcloud-Server. Du kannst ihn selbst betreiben oder dich bei einem Hosting-Partner von Nextcloud anmelden.</string>
+    <string name="login_find_partner">Hosting-Partner von Nextcloud finden →</string>
+    <string name="error_certificate">Dem Zertifikat des Servers wird nicht vertraut. Wenn du eine eigene Zertifizierungsstelle nutzt, installiere sie in den Android-Einstellungen.</string>
+    <string name="error_unreachable">Server nicht gefunden. Prüfe die Adresse und deine Verbindung.</string>
+    <string name="error_timeout">Der Server hat nicht rechtzeitig geantwortet.</string>
+    <string name="error_refused">Der Server hat die Verbindung abgelehnt.</string>
+    <string name="error_http">Der Server meldet HTTP %1$s.</string>
+    <string name="error_not_nextcloud">Unerwartete Antwort. Ist das ein Nextcloud-Server?</string>
+    <string name="error_login_timeout">Die Anmeldung hat zu lange gedauert. Bitte versuche es noch einmal.</string>
+
+    <!-- App lock -->
+    <string name="unlock">Entsperren</string>
+    <string name="unlock_app">Bkmrks entsperren</string>
+    <string name="unlock_hint">Zum Entsperren den Sensor berühren</string>
+    <string name="unlock_touch">Zum Entsperren tippen</string>
+    <string name="unlock_failed">Nicht erkannt</string>
+
+    <!-- Tasks.org -->
+    <string name="add_to_tasks">Zu Tasks.org hinzufügen</string>
+    <string name="task_title">Lesen: %1$s</string>
+    <string name="tasks_info">Lesezeichen als Erinnerung in Tasks.org anlegen</string>
+    <string name="tasks_missing">Tasks.org ist nicht installiert</string>
+
+    <!-- Settings -->
+    <string name="section_account">Konto</string>
+    <string name="connected_to">Verbunden mit</string>
+    <string name="sign_out">Abmelden</string>
+    <string name="section_security">Sicherheit</string>
+    <string name="app_lock">App-Sperre</string>
+    <string name="app_lock_info">Beim Öffnen von Bkmrks Fingerabdruck oder Gesicht verlangen</string>
+    <string name="section_display">Darstellung</string>
+    <string name="color_profile">Farbprofil</string>
+    <string name="color_profile_info">Jedes in Hell und Dunkel</string>
+    <string name="light">Hell</string>
+    <string name="dark">Dunkel</string>
+    <string name="language">Sprache</string>
+    <string name="language_info">Sprache der App</string>
+    <string name="language_system">System</string>
+    <string name="text_size">Textgröße</string>
+    <string name="text_size_info">Größe der Schrift in ganz Bkmrks</string>
+    <string name="text_size_small">Klein</string>
+    <string name="text_size_default">Normal</string>
+    <string name="text_size_large">Groß</string>
+    <string name="text_size_extra_large">Sehr groß</string>
+    <string name="font_info">Eigene Schriften statt der Systemschrift verwenden</string>
+    <string name="section_links">Links</string>
+    <string name="open_externally">Im Standardbrowser öffnen</string>
+    <string name="open_externally_info">Lesezeichen im eigenen Browser statt in Bkmrks öffnen</string>
+    <string name="section_integrations">Verknüpfungen</string>
+    <string name="section_sync">Abgleich</string>
+    <string name="background_sync">Abgleich im Hintergrund</string>
+    <string name="background_sync_info">Etwa alle %1$d Stunden, sobald eine Verbindung besteht</string>
+    <string name="manual_sync">Manueller Abgleich</string>
+    <string name="sync_now">Jetzt abgleichen</string>
+    <string name="syncing">Wird abgeglichen…</string>
+    <string name="last_synced">Zuletzt abgeglichen: %1$s</string>
+    <string name="never_synced">Noch nicht abgeglichen</string>
+    <string name="sync_failed_short">Letzter Versuch fehlgeschlagen</string>
+    <string name="section_support">Über und Hilfe</string>
+    <string name="support_original">Ursprünglichen Entwickler unterstützen</string>
+    <string name="support_original_info">Bkmrks basiert auf Merk von Andrei Barburas</string>
+    <string name="original_app">Ursprüngliche App: Merk</string>
+    <string name="original_app_info">Das Projekt, aus dem Bkmrks entstanden ist</string>
+    <string name="view_on_github">Auf GitHub ansehen</string>
+    <string name="view_on_github_info">Fehler melden, Wünsche äußern oder mitmachen</string>
+    <string name="credits">Bkmrks · basiert auf Merk 1.3.0 von Andrei Barburas · GPLv3</string>
+
+    <!-- Shown after the number -->
+    <plurals name="bookmarks">
+        <item quantity="one">Lesezeichen</item>
+        <item quantity="other">Lesezeichen</item>
+    </plurals>
+</resources>

@@ -4,8 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -21,10 +19,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.brbrs.merk.R
+import com.brbrs.merk.data.FolderTree
 import com.brbrs.merk.ui.components.RemindMeButton
 import com.brbrs.merk.ui.theme.*
 
@@ -40,15 +41,15 @@ fun EditBookmarkScreen(
 ) {
     val state by vm.uiState.collectAsState()
     val isDark = LocalIsDark.current
-    val isEdit = state.id > 0
+    val isEdit = state.id != NEW
+    val savedMessage = stringResource(if (isEdit) R.string.bookmark_updated else R.string.bookmark_saved)
     val keyboardController = LocalSoftwareKeyboardController.current
     val snackbarHostState = remember { SnackbarHostState() }
 
     // Handle back gesture / back button — dismiss like the X button
     BackHandler(enabled = !state.isSaved) { onDismiss() }
 
-    val bgBrush = if (isDark) Brush.verticalGradient(listOf(NavyDeep, NavyMid))
-                  else Brush.verticalGradient(listOf(LightBg, LightSurface2))
+    val bgBrush = Brush.verticalGradient(listOf(palette.background, if (isDark) palette.surface else palette.surfaceHigh))
 
     LaunchedEffect(prefillUrl) {
         if (prefillUrl != null) vm.prefill(prefillUrl, prefillTitle)
@@ -58,8 +59,7 @@ fun EditBookmarkScreen(
         if (state.isSaved) {
             // Dismiss keyboard first so snackbar appears above it
             keyboardController?.hide()
-            val msg = if (isEdit) "Bookmark updated" else "Bookmark saved"
-            snackbarHostState.showSnackbar(message = msg, duration = SnackbarDuration.Short)
+            snackbarHostState.showSnackbar(message = savedMessage, duration = SnackbarDuration.Short)
             onSaved()
         }
     }
@@ -68,13 +68,13 @@ fun EditBookmarkScreen(
     if (state.showNewFolderDialog) {
         AlertDialog(
             onDismissRequest = vm::hideNewFolderDialog,
-            title = { Text("New folder") },
+            title = { Text(stringResource(R.string.new_folder)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value         = state.newFolderName,
                         onValueChange = vm::onNewFolderNameChanged,
-                        label         = { Text("Folder name") },
+                        label         = { Text(stringResource(R.string.folder_name)) },
                         singleLine    = true,
                         isError       = state.folderError != null,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
@@ -87,8 +87,23 @@ fun EditBookmarkScreen(
                             cursorColor          = MaterialTheme.colorScheme.primary,
                         ),
                     )
+                    val parent = FolderTree.path(state.folders, state.folderId)
+                    if (parent.isNotEmpty()) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { vm.onNewFolderInsideChanged(!state.newFolderInside) },
+                        ) {
+                            Checkbox(state.newFolderInside, vm::onNewFolderInsideChanged)
+                            Text(
+                                stringResource(R.string.create_inside, parent.joinToString(" › ")),
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        }
+                    }
                     state.folderError?.let {
-                        Text(it, color = MaterialTheme.colorScheme.error,
+                        Text(stringResource(it.message, it.detail), color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.labelSmall)
                     }
                 }
@@ -99,14 +114,14 @@ fun EditBookmarkScreen(
                         CircularProgressIndicator(modifier = Modifier.size(16.dp),
                             strokeWidth = 2.dp, color = MaterialTheme.colorScheme.primary)
                     } else {
-                        Text("Create", color = MaterialTheme.colorScheme.primary)
+                        Text(stringResource(R.string.create), color = MaterialTheme.colorScheme.primary)
                     }
                 }
             },
             dismissButton = {
-                TextButton(onClick = vm::hideNewFolderDialog) { Text("Cancel") }
+                TextButton(onClick = vm::hideNewFolderDialog) { Text(stringResource(R.string.cancel)) }
             },
-            containerColor = if (isDark) NavyMid else LightSurface,
+            containerColor = palette.surface,
         )
     }
 
@@ -119,9 +134,9 @@ fun EditBookmarkScreen(
                 title = {
                     Text(
                         when {
-                            prefillUrl != null -> "Save to Bkmrks"
-                            isEdit             -> "Edit bookmark"
-                            else               -> "Add bookmark"
+                            prefillUrl != null -> stringResource(R.string.save_to_app)
+                            isEdit             -> stringResource(R.string.edit_bookmark)
+                            else               -> stringResource(R.string.add_bookmark)
                         },
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.onBackground,
@@ -129,7 +144,7 @@ fun EditBookmarkScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Outlined.Close, "Cancel",
+                        Icon(Icons.Outlined.Close, stringResource(R.string.cancel),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 },
@@ -142,7 +157,7 @@ fun EditBookmarkScreen(
                             CircularProgressIndicator(modifier = Modifier.size(16.dp),
                                 strokeWidth = 2.dp, color = MaterialTheme.colorScheme.primary)
                         } else {
-                            Text("Save", color = MaterialTheme.colorScheme.primary)
+                            Text(stringResource(R.string.save), color = MaterialTheme.colorScheme.primary)
                         }
                     }
                 },
@@ -156,7 +171,7 @@ fun EditBookmarkScreen(
                     Snackbar(
                         snackbarData   = data,
                         containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor   = if (isDark) NavyDeep else Color.White,
+                        contentColor   = MaterialTheme.colorScheme.onPrimary,
                         shape          = RoundedCornerShape(12.dp),
                     )
                 }
@@ -172,7 +187,7 @@ fun EditBookmarkScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             state.error?.let {
-                Text(it, color = MaterialTheme.colorScheme.error,
+                Text(stringResource(it.message, it.detail), color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall)
             }
 
@@ -189,128 +204,35 @@ fun EditBookmarkScreen(
                     Icon(Icons.Outlined.Share, null,
                         tint     = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(16.dp))
-                    Text("Shared from browser",
+                    Text(stringResource(R.string.shared_from_browser),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary)
                 }
             }
 
-            BookmarkTextField(state.url, vm::onUrlChanged, "URL *", "https://",
+            BookmarkTextField(state.url, vm::onUrlChanged, stringResource(R.string.url_label), "https://",
                 keyboardType = KeyboardType.Uri)
-            BookmarkTextField(state.title, vm::onTitleChanged, "Title", "Leave blank to use URL")
+            BookmarkTextField(state.title, vm::onTitleChanged, stringResource(R.string.title_label), stringResource(R.string.title_hint))
             BookmarkTextField(state.description, vm::onDescriptionChanged,
-                "Description", "Optional notes", singleLine = false, minLines = 2)
+                stringResource(R.string.description_label), stringResource(R.string.description_hint), singleLine = false, minLines = 2)
 
-            // ── Tags ──────────────────────────────────────────────────────────
-            Text("Tags", style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
-                    .padding(8.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment     = Alignment.CenterVertically,
-            ) {
-                state.tags.forEach { tag ->
-                    Row(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
-                        verticalAlignment     = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Text(tag, style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary)
-                        Icon(Icons.Outlined.Close, "Remove",
-                            tint     = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(12.dp).clickable { vm.removeTag(tag) })
-                    }
-                }
-                OutlinedTextField(
-                    value         = state.tagInput,
-                    onValueChange = vm::onTagInputChanged,
-                    placeholder   = {
-                        Text("Add tag…", style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    },
-                    singleLine      = true,
-                    modifier        = Modifier.weight(1f),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { vm.addTag() }),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        unfocusedBorderColor = Color.Transparent,
-                        focusedBorderColor   = Color.Transparent,
-                        focusedTextColor     = MaterialTheme.colorScheme.onBackground,
-                        unfocusedTextColor   = MaterialTheme.colorScheme.onBackground,
-                        cursorColor          = MaterialTheme.colorScheme.primary,
-                    ),
-                )
-            }
+            SectionTitle(stringResource(R.string.tags))
+            TagEditor(
+                tags     = state.tags,
+                allTags  = state.allTags,
+                input    = state.tagInput,
+                onInput  = vm::onTagInputChanged,
+                onAdd    = { vm.addTag(it) },
+                onRemove = { vm.removeTag(it) },
+            )
 
-            if (state.allTags.isNotEmpty()) {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items(state.allTags.filterNot { it in state.tags }.take(10)) { tag ->
-                        SuggestionChip(onClick = { vm.addTag(tag) }, label = { Text(tag) })
-                    }
-                }
-            }
-
-            // ── Folder picker ─────────────────────────────────────────────────
-            Text("Folder", style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-
-            var expanded by remember { mutableStateOf(false) }
-            val currentFolder = state.folders.find { it.id == state.folderId }
-
-            ExposedDropdownMenuBox(
-                expanded        = expanded,
-                onExpandedChange = { expanded = it },
-            ) {
-                OutlinedTextField(
-                    value         = currentFolder?.title ?: "No folder",
-                    onValueChange = {},
-                    readOnly      = true,
-                    trailingIcon  = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
-                    modifier      = Modifier.fillMaxWidth().menuAnchor(),
-                    shape         = RoundedCornerShape(12.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor   = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                        focusedTextColor     = MaterialTheme.colorScheme.onBackground,
-                        unfocusedTextColor   = MaterialTheme.colorScheme.onBackground,
-                    ),
-                )
-                ExposedDropdownMenu(
-                    expanded        = expanded,
-                    onDismissRequest = { expanded = false },
-                ) {
-                    DropdownMenuItem(
-                        text        = { Text("No folder") },
-                        onClick     = { vm.onFolderSelected(-1L); expanded = false },
-                        leadingIcon = { Icon(Icons.Outlined.FolderOff, null,
-                            modifier = Modifier.size(18.dp)) },
-                    )
-                    state.folders.forEach { folder ->
-                        DropdownMenuItem(
-                            text        = { Text(folder.title) },
-                            onClick     = { vm.onFolderSelected(folder.id); expanded = false },
-                            leadingIcon = { Icon(Icons.Outlined.Folder, null,
-                                modifier = Modifier.size(18.dp)) },
-                        )
-                    }
-                    HorizontalDivider()
-                    DropdownMenuItem(
-                        text        = { Text("New folder…", color = MaterialTheme.colorScheme.primary) },
-                        onClick     = { expanded = false; vm.showNewFolderDialog() },
-                        leadingIcon = { Icon(Icons.Outlined.CreateNewFolder, null,
-                            tint     = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(18.dp)) },
-                    )
-                }
-            }
+            SectionTitle(stringResource(R.string.folder))
+            FolderPicker(
+                folders     = state.folders,
+                selectedId  = state.folderId,
+                onSelect    = { vm.onFolderSelected(it) },
+                onNewFolder = { vm.showNewFolderDialog() },
+            )
 
             RemindMeButton(
                 bookmarkTitle = state.title,
@@ -322,6 +244,12 @@ fun EditBookmarkScreen(
             Spacer(Modifier.height(48.dp))
         }
     }
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(text, style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable

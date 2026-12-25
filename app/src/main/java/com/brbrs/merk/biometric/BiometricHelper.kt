@@ -7,6 +7,7 @@ import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
+import com.brbrs.merk.R
 
 object BiometricHelper {
 
@@ -18,8 +19,8 @@ object BiometricHelper {
 
     fun prompt(
         activity: FragmentActivity,
-        title: String = "Unlock Bookmarks",
-        subtitle: String = "Confirm your identity to continue",
+        title: String,
+        subtitle: String,
         onSuccess: () -> Unit,
         onFail: (String) -> Unit,
     ) {
@@ -32,7 +33,7 @@ object BiometricHelper {
                 onFail(errString.toString())
             }
             override fun onAuthenticationFailed() {
-                onFail("Authentication failed")
+                onFail(activity.getString(R.string.unlock_failed))
             }
         }
 

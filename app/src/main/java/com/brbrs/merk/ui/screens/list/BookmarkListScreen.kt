@@ -21,17 +21,23 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.brbrs.merk.R
 import com.brbrs.merk.data.local.BookmarkEntity
 import com.brbrs.merk.ui.components.FaviconImage
+import com.brbrs.merk.ui.components.FolderLetterIndex
+import com.brbrs.merk.ui.components.PillChip
 import com.brbrs.merk.ui.components.PreviewImage
 import com.brbrs.merk.ui.components.RemindMeButton
+import com.brbrs.merk.ui.openInBrowser
 import com.brbrs.merk.ui.theme.*
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
@@ -46,13 +52,15 @@ fun BookmarkListScreen(
     val state by vm.uiState.collectAsState()
     val tags  by vm.tags.collectAsState()
     val isDark = state.isDark
+    val context = LocalContext.current
+    val folderTitle = state.selectedFolderId?.let { id -> state.folders.find { it.id == id }?.title }
+    val open: (BookmarkEntity) -> Unit = { bookmark ->
+        if (!state.openExternally || !openInBrowser(context, bookmark.url)) onOpen(bookmark.id)
+    }
 
-    val bgBrush = if (isDark)
-        Brush.verticalGradient(listOf(NavyDeep, NavyMid, NavySurface))
-    else
-        Brush.verticalGradient(listOf(LightBg, LightSurface, LightSurface2))
+    val bgBrush = Brush.verticalGradient(listOf(palette.background, palette.surface, palette.surfaceHigh))
 
-    val glowColor = if (isDark) GlowRed else GlowRedLight
+    val glowColor = palette.glow
 
     Box(modifier = Modifier.fillMaxSize()) {
 
@@ -97,26 +105,26 @@ fun BookmarkListScreen(
                                     strokeWidth = 2.dp,
                                 )
                             } else {
-                                Icon(Icons.Outlined.Sync, "Sync",
+                                Icon(Icons.Outlined.Sync, stringResource(R.string.sync),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                         IconButton(onClick = vm::toggleViewMode) {
                             Icon(
                                 if (state.useCardView) Icons.Outlined.ViewList else Icons.Outlined.ViewAgenda,
-                                contentDescription = if (state.useCardView) "Switch to list view" else "Switch to card view",
+                                contentDescription = stringResource(if (state.useCardView) R.string.switch_to_list else R.string.switch_to_cards),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         IconButton(onClick = vm::toggleTheme) {
                             Icon(
                                 if (isDark) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
-                                contentDescription = if (isDark) "Switch to light" else "Switch to dark",
+                                contentDescription = stringResource(if (isDark) R.string.switch_to_light else R.string.switch_to_dark),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         IconButton(onClick = onSettings) {
-                            Icon(Icons.Outlined.Settings, "Settings",
+                            Icon(Icons.Outlined.Settings, stringResource(R.string.settings),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
@@ -131,7 +139,8 @@ fun BookmarkListScreen(
                         color = MaterialTheme.colorScheme.primary,
                     )
                     Text(
-                        "bookmarks${if (state.isSyncing) " · syncing..." else " · synced"}",
+                        pluralStringResource(R.plurals.bookmarks, state.bookmarks.size) + " · " +
+                            stringResource(if (state.isSyncing) R.string.status_syncing else R.string.status_synced),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -147,7 +156,7 @@ fun BookmarkListScreen(
                     .padding(horizontal = 20.dp)
                     .clip(RoundedCornerShape(24.dp))
                     .background(
-                        if (isDark) Color.White.copy(alpha = 0.07f) else LightSurface
+                        if (isDark) Color.White.copy(alpha = 0.07f) else palette.surface
                     )
                     .padding(horizontal = 16.dp, vertical = 12.dp),
             ) {
@@ -161,7 +170,13 @@ fun BookmarkListScreen(
                     Box(modifier = Modifier.weight(1f)) {
                         if (vm.searchText.isEmpty()) {
                             Text(
-                                "Search bookmarks...",
+                                when {
+                                    folderTitle != null       -> stringResource(R.string.search_in, folderTitle)
+                                    state.selectedTag != null -> stringResource(R.string.search_in, "#${state.selectedTag}")
+                                    else                      -> stringResource(R.string.search_hint)
+                                },
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -180,9 +195,9 @@ fun BookmarkListScreen(
                         )
                     }
                     if (vm.searchText.isNotEmpty()) {
-                        Icon(Icons.Outlined.Close, null,
+                        Icon(Icons.Outlined.Close, stringResource(R.string.clear_search),
                             tint     = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(16.dp).clickable { vm.onSearchChanged("") })
+                            modifier = Modifier.size(20.dp).clickable { vm.onSearchChanged("") })
                     }
                 }
             }
@@ -197,33 +212,25 @@ fun BookmarkListScreen(
                     modifier              = Modifier.fillMaxWidth(),
                 ) {
                     item {
-                        TagChip("All", state.selectedTag == null && state.selectedFolderId == null, isDark) {
+                        PillChip(stringResource(R.string.filter_all), state.selectedTag == null && state.selectedFolderId == null) {
                             vm.onTagSelected(null)
                         }
                     }
                     items(tags) { tag ->
-                        TagChip(tag, state.selectedTag == tag, isDark) { vm.onTagSelected(tag) }
+                        PillChip(tag, state.selectedTag == tag) { vm.onTagSelected(tag) }
                     }
                 }
                 Spacer(Modifier.height(8.dp))
             }
 
-            // ── Folder chips ──────────────────────────────────────────────────
+            // ── Folders by first letter ───────────────────────────────────────
             if (state.folders.isNotEmpty()) {
-                LazyRow(
-                    contentPadding        = PaddingValues(horizontal = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier              = Modifier.fillMaxWidth(),
-                ) {
-                    items(state.folders) { folder ->
-                        FolderChip(
-                            label    = folder.title,
-                            selected = state.selectedFolderId == folder.id,
-                            isDark   = isDark,
-                            onClick  = { vm.onFolderSelected(folder.id) },
-                        )
-                    }
-                }
+                FolderLetterIndex(
+                    folders           = state.folders,
+                    selectedId        = state.selectedFolderId,
+                    onSelect          = { vm.onFolderSelected(it.id) },
+                    horizontalPadding = 20.dp,
+                )
                 Spacer(Modifier.height(12.dp))
             }
 
@@ -238,7 +245,7 @@ fun BookmarkListScreen(
                         .padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(err, modifier = Modifier.weight(1f),
+                    Text(stringResource(R.string.sync_failed, err), modifier = Modifier.weight(1f),
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodySmall)
                     IconButton(onClick = vm::dismissSyncError, modifier = Modifier.size(20.dp)) {
@@ -251,7 +258,7 @@ fun BookmarkListScreen(
             if (state.bookmarks.isEmpty() && !state.isSyncing) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
-                        if (state.searchQuery.isNotBlank()) "No results" else "No bookmarks yet",
+                        stringResource(if (state.searchQuery.isNotBlank()) R.string.no_results else R.string.no_bookmarks),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodyMedium,
                     )
@@ -266,11 +273,10 @@ fun BookmarkListScreen(
                     item {
                         val headerLabel = when {
                             state.selectedFolderId != null ->
-                                state.folders.find { it.id == state.selectedFolderId }?.title
-                                    ?: "Folder"
+                                folderTitle ?: stringResource(R.string.folder)
                             state.selectedTag != null -> "#${state.selectedTag}"
-                            state.searchQuery.isNotBlank() -> "Results"
-                            else -> "All bookmarks"
+                            state.searchQuery.isNotBlank() -> stringResource(R.string.results)
+                            else -> stringResource(R.string.all_bookmarks)
                         }
                         SectionHeader(
                             label  = headerLabel,
@@ -286,7 +292,7 @@ fun BookmarkListScreen(
                                 serverUrl        = state.serverUrl,
                                 authHeader       = state.authHeader,
                                 selectedFolderId = state.selectedFolderId,
-                                onClick          = { onOpen(bookmark.id) },
+                                onClick          = { open(bookmark) },
                                 onEdit           = { onEdit(bookmark.id) },
                                 onDelete         = { vm.onDeleteBookmark(bookmark.id) },
                             )
@@ -298,7 +304,7 @@ fun BookmarkListScreen(
                                 serverUrl        = state.serverUrl,
                                 authHeader       = state.authHeader,
                                 selectedFolderId = state.selectedFolderId,
-                                onClick          = { onOpen(bookmark.id) },
+                                onClick          = { open(bookmark) },
                                 onEdit           = { onEdit(bookmark.id) },
                                 onDelete         = { vm.onDeleteBookmark(bookmark.id) },
                             )
@@ -317,10 +323,10 @@ fun BookmarkListScreen(
                 .navigationBarsPadding()
                 .padding(end = 24.dp, bottom = 24.dp),
             containerColor = MaterialTheme.colorScheme.primary,
-            contentColor   = Color.White,
+            contentColor   = MaterialTheme.colorScheme.onPrimary,
             shape          = RoundedCornerShape(18.dp),
         ) {
-            Icon(Icons.Outlined.Add, "Add bookmark", modifier = Modifier.size(28.dp))
+            Icon(Icons.Outlined.Add, stringResource(R.string.add_bookmark), modifier = Modifier.size(28.dp))
         }
     }
 }
@@ -359,53 +365,6 @@ private fun SectionHeader(label: String, count: Int, isDark: Boolean) {
                 color = MaterialTheme.colorScheme.primary,
             )
         }
-    }
-}
-
-// ── Tag chip ──────────────────────────────────────────────────────────────────
-
-@Composable
-private fun TagChip(label: String, selected: Boolean, isDark: Boolean, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .merkChip(isDark = isDark, selected = selected)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 7.dp),
-    ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (selected) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-// ── Folder chip ───────────────────────────────────────────────────────────────
-
-@Composable
-private fun FolderChip(label: String, selected: Boolean, isDark: Boolean, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .merkChip(isDark = isDark, selected = selected)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 7.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
-    ) {
-        Icon(
-            Icons.Outlined.Folder,
-            contentDescription = null,
-            tint     = if (selected) MaterialTheme.colorScheme.primary
-                       else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(14.dp),
-        )
-        Text(
-            label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (selected) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 
@@ -519,18 +478,18 @@ private fun BookmarkCard(
                 )
                 Box {
                     IconButton(onClick = { showMenu = true }, modifier = Modifier.size(32.dp)) {
-                        Icon(Icons.Outlined.MoreVert, null,
+                        Icon(Icons.Outlined.MoreVert, stringResource(R.string.more),
                             tint     = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp))
                     }
                     DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
                         DropdownMenuItem(
-                            text        = { Text("Edit") },
+                            text        = { Text(stringResource(R.string.edit)) },
                             onClick     = { showMenu = false; onEdit() },
                             leadingIcon = { Icon(Icons.Outlined.Edit, null) },
                         )
                         DropdownMenuItem(
-                            text        = { Text("Delete", color = MaterialTheme.colorScheme.error) },
+                            text        = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
                             onClick     = { showMenu = false; onDelete() },
                             leadingIcon = { Icon(Icons.Outlined.Delete, null, tint = MaterialTheme.colorScheme.error) },
                         )
@@ -601,18 +560,18 @@ private fun BookmarkPreviewCard(
                 }
                 Box {
                     IconButton(onClick = { showMenu = true }, modifier = Modifier.size(32.dp)) {
-                        Icon(Icons.Outlined.MoreVert, null,
+                        Icon(Icons.Outlined.MoreVert, stringResource(R.string.more),
                             tint     = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp))
                     }
                     DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
                         DropdownMenuItem(
-                            text        = { Text("Edit") },
+                            text        = { Text(stringResource(R.string.edit)) },
                             onClick     = { showMenu = false; onEdit() },
                             leadingIcon = { Icon(Icons.Outlined.Edit, null) },
                         )
                         DropdownMenuItem(
-                            text        = { Text("Delete", color = MaterialTheme.colorScheme.error) },
+                            text        = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
                             onClick     = { showMenu = false; onDelete() },
                             leadingIcon = { Icon(Icons.Outlined.Delete, null, tint = MaterialTheme.colorScheme.error) },
                         )

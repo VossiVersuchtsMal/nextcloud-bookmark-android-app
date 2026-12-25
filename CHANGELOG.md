@@ -6,6 +6,20 @@ All notable changes to Bkmrks are documented here. Bkmrks is a fork of Merk by A
 
 - 🐛 Fixed: typing in the search bar no longer scrambles letters (the cursor jumped back to the start while results were loading)
 - 🐛 Fixed: the settings icon in the top bar is no longer cut off or hidden on small screens, with large text or while syncing
+- 🐛 Fixed: when adding a bookmark, all tags can be chosen. Previously only the first ten in alphabetical order were offered, and typing did not filter them.
+- 🐛 Fixed: folders and tags that arrive while the editor is open show up right away
+- 🐛 Fixed: moving a bookmark to another folder is now sent to the server
+- 🐛 Fixed: a tag that was typed but not confirmed is no longer lost when saving
+- 🐛 Fixed: editing a bookmark keeps the date it was added; bookmarks not uploaded yet can be edited
+- 🐛 Fixed: folders deleted on the server disappear from the app
+- ✨ New: folders are grouped by first letter and open downwards, including subfolders. Choosing a folder also shows the bookmarks in its subfolders.
+- ✨ New: folder search in the editor, and new folders can be created inside another folder
+- ✨ New: search works within the selected folder or tag, finds several words in any order, ignores accents and lists title matches first
+- ✨ New: three color profiles (Ember, Lagoon, Violet), each in light and dark
+- ✨ New: background sync about every six hours, can be turned off in Settings
+- ✨ New: option to open bookmarks in the default browser
+- ✨ New: German translation and language selection in Settings
+- ✏️ Changed: new logo and app icon
 - 🔒 Security: server certificates and host names are now verified. Previously any certificate was accepted. Self-signed certificates need their CA installed on the device.
 - ✏️ Changed: renamed to Bkmrks with its own application ID, so it installs alongside Merk
 - ✏️ Changed: links in Settings point to this fork and credit the original project

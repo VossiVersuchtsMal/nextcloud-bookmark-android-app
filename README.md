@@ -11,13 +11,15 @@ Bkmrks connects to your own Nextcloud server to save, organize, and browse your 
 ## Features
 
 - Bookmark list with search, tag and folder filters, list and card view
-- In-app browser
+- Folders by first letter, with expandable subfolders
+- In-app browser, or links open in your default browser
 - Share a URL from any app to save it
 - Add, edit and delete bookmarks, with tags and folders
-- Nextcloud sync (Login Flow v2) with an offline copy on the device
+- Nextcloud sync (Login Flow v2) with an offline copy on the device and background sync
 - Tasks.org integration
 - Biometric lock
-- Light and dark mode
+- Three color profiles, each in light and dark
+- German and English
 
 ## Requirements
 

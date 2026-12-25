@@ -1,11 +1,13 @@
 package com.brbrs.merk.auth
 
 import android.content.Context
+import androidx.annotation.StringRes
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.brbrs.merk.R
 import com.brbrs.merk.di.AuthDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -19,8 +21,12 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
+import java.net.ConnectException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import javax.inject.Inject
 import javax.inject.Singleton
+import javax.net.ssl.SSLException
 
 data class AuthCredentials(
     val serverUrl: String,
@@ -98,7 +104,7 @@ class AuthManager @Inject constructor(
                 pollEndpoint
             } else {
                 android.util.Log.d(
-                    "MerkAuth",
+                    "BkmrksAuth",
                     "Rewriting poll endpoint host from ${pollUrl.host} to ${userUrl.host}"
                 )
                 pollUrl.newBuilder()
@@ -109,7 +115,7 @@ class AuthManager @Inject constructor(
                     .toString()
             }
         } catch (e: Exception) {
-            android.util.Log.w("MerkAuth", "Failed to rewrite poll endpoint, using as-is", e)
+            android.util.Log.w("BkmrksAuth", "Failed to rewrite poll endpoint, using as-is", e)
             pollEndpoint
         }
     }
@@ -123,17 +129,17 @@ class AuthManager @Inject constructor(
                 val req  = Request.Builder().url(url).post(body).build()
                 val resp = try {
                     okHttpClient.newCall(req).execute()
-                } catch (e: Exception) { throw Exception(friendlyNetworkError(e)) }
+                } catch (e: Exception) { throw networkError(e) }
 
-                if (!resp.isSuccessful) throw Exception("Server returned HTTP ${resp.code}")
-                val bodyStr = resp.body?.string() ?: throw Exception("Empty response from server")
+                if (!resp.isSuccessful) throw LoginException(R.string.error_http, resp.code.toString())
+                val bodyStr = resp.body?.string() ?: throw LoginException(R.string.error_not_nextcloud)
                 val json = try { JSONObject(bodyStr) } catch (e: Exception) {
-                    throw Exception("Unexpected response — is this a Nextcloud instance?")
+                    throw LoginException(R.string.error_not_nextcloud)
                 }
                 val pollObj = json.getJSONObject("poll")
                 val rawPollEndpoint = pollObj.getString("endpoint")
                 val pollEndpoint = rewritePollEndpoint(rawPollEndpoint, base)
-                android.util.Log.d("MerkAuth", "pollEndpoint = $rawPollEndpoint -> $pollEndpoint")
+                android.util.Log.d("BkmrksAuth", "pollEndpoint = $rawPollEndpoint -> $pollEndpoint")
                 LoginFlowInit(
                     loginUrl     = json.getString("login"),
                     pollEndpoint = pollEndpoint,
@@ -146,7 +152,7 @@ class AuthManager @Inject constructor(
         withContext(Dispatchers.IO) {
             runCatching {
                 repeat(120) { attempt ->
-                    android.util.Log.d("MerkAuth", "Poll attempt $attempt")
+                    android.util.Log.d("BkmrksAuth", "Poll attempt $attempt")
                     val body = "token=$token".toRequestBody("application/x-www-form-urlencoded".toMediaType())
                     val req  = Request.Builder().url(pollEndpoint).post(body).build()
                     val resp = try {
@@ -165,23 +171,25 @@ class AuthManager @Inject constructor(
                         else -> delay(2_000)
                     }
                 }
-                throw Exception("Login timed out — please try again")
+                throw LoginException(R.string.error_login_timeout)
             }
         }
 
-    private fun friendlyNetworkError(e: Exception): String {
+    private fun networkError(e: Exception): LoginException {
         val msg = e.message ?: e.javaClass.simpleName
         return when {
-            e is javax.net.ssl.SSLException ->
-                "The server's certificate is not trusted. If it is self-signed, install your CA certificate in the Android security settings."
-            msg.contains("Unable to resolve host", ignoreCase = true) ->
-                "Cannot reach server — check the URL and your internet connection"
-            msg.contains("CERTIFICATE", ignoreCase = true) ||
-            msg.contains("SSL", ignoreCase = true) ||
-            msg.contains("handshake", ignoreCase = true) -> "SSL certificate error"
-            msg.contains("timeout", ignoreCase = true)   -> "Connection timed out"
-            msg.contains("Connection refused", ignoreCase = true) -> "Connection refused"
-            else -> "Connection failed: $msg"
+            e is SSLException           -> LoginException(R.string.error_certificate, cause = e)
+            e is UnknownHostException   -> LoginException(R.string.error_unreachable, cause = e)
+            e is SocketTimeoutException -> LoginException(R.string.error_timeout, cause = e)
+            e is ConnectException       -> LoginException(R.string.error_refused, cause = e)
+            else                        -> LoginException(R.string.error_connection, msg, e)
         }
     }
 }
+
+/** Login problem with a message the UI can translate. */
+class LoginException(
+    @StringRes val messageRes: Int,
+    val detail: String = "",
+    cause: Throwable? = null,
+) : Exception(detail, cause)

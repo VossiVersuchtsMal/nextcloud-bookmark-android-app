@@ -9,7 +9,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -17,12 +16,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.brbrs.merk.ui.components.AppLogo
+import com.brbrs.merk.R
+import com.brbrs.merk.ui.components.AppLogoMark
 import com.brbrs.merk.ui.theme.*
 
 @Composable
@@ -34,10 +35,7 @@ fun LoginScreen(
     val context = LocalContext.current
     val isDark  = LocalIsDark.current
 
-    val bgBrush = if (isDark)
-        Brush.verticalGradient(listOf(NavyDeep, NavyMid, NavyDeep))
-    else
-        Brush.verticalGradient(listOf(LightBg, LightSurface, LightBg))
+    val bgBrush = Brush.verticalGradient(listOf(palette.background, palette.surface, palette.background))
 
     LaunchedEffect(state.loginUrl) {
         state.loginUrl?.let { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it))) }
@@ -66,9 +64,7 @@ fun LoginScreen(
                     ),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Outlined.Bookmarks, null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(40.dp))
+                AppLogoMark(Modifier.height(44.dp))
             }
 
             // Logo + subtitle
@@ -76,9 +72,13 @@ fun LoginScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                AppLogo(modifier = Modifier.height(48.dp))
                 Text(
-                    "Enter your Nextcloud server address",
+                    stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+                Text(
+                    stringResource(R.string.login_hint),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -89,8 +89,8 @@ fun LoginScreen(
             OutlinedTextField(
                 value = state.serverUrl,
                 onValueChange = vm::onServerUrlChanged,
-                label = { Text("Nextcloud URL") },
-                placeholder = { Text("https://cloud.yourdomain.com") },
+                label = { Text(stringResource(R.string.login_url_label)) },
+                placeholder = { Text(stringResource(R.string.login_url_example)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Uri,
@@ -115,7 +115,7 @@ fun LoginScreen(
             // Error
             AnimatedVisibility(state.error != null) {
                 state.error?.let {
-                    Text(it, color = MaterialTheme.colorScheme.error,
+                    Text(stringResource(it.message, it.detail), color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodyMedium,
                         textAlign = TextAlign.Center)
                 }
@@ -139,13 +139,13 @@ fun LoginScreen(
                         strokeWidth = 2.dp,
                     )
                 } else {
-                    Text("Connect to Nextcloud", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.login_connect), style = MaterialTheme.typography.titleMedium)
                 }
             }
 
             AnimatedVisibility(state.isPolling) {
                 Text(
-                    "Approve the connection in your browser, then return here.",
+                    stringResource(R.string.login_approve),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -170,15 +170,14 @@ fun LoginScreen(
                         modifier = Modifier.size(16.dp),
                     )
                     Text(
-                        "Nextcloud server required",
+                        stringResource(R.string.login_server_required),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
                     )
                 }
 
                 Text(
-                    "Bkmrks is a client for Nextcloud Bookmarks. It requires a Nextcloud server to function. " +
-                    "You can self-host one or sign up with a Nextcloud hosting partner.",
+                    stringResource(R.string.login_server_info),
                     style     = MaterialTheme.typography.bodySmall,
                     color     = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -192,7 +191,7 @@ fun LoginScreen(
                     }
                 ) {
                     Text(
-                        "Find a Nextcloud hosting partner \u2192",
+                        stringResource(R.string.login_find_partner),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.primary,
                     )

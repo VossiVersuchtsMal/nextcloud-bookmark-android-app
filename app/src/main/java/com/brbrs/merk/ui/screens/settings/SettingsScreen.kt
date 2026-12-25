@@ -2,11 +2,14 @@ package com.brbrs.merk.ui.screens.settings
 
 import android.content.Intent
 import android.net.Uri
+import android.text.format.DateUtils
+import androidx.annotation.StringRes
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -19,13 +22,16 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.os.LocaleListCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.brbrs.merk.R
+import com.brbrs.merk.sync.SyncWorker
+import com.brbrs.merk.ui.components.AppLogoMark
 import com.brbrs.merk.ui.theme.*
 
 @Composable
@@ -38,10 +44,7 @@ fun SettingsScreen(
     val context = LocalContext.current
     val isDark  = LocalIsDark.current
 
-    val bgBrush = if (isDark)
-        Brush.verticalGradient(listOf(NavyDeep, NavyMid))
-    else
-        Brush.verticalGradient(listOf(LightBg, LightSurface2))
+    val bgBrush = Brush.verticalGradient(listOf(palette.background, if (isDark) palette.surface else palette.surfaceHigh))
 
     LaunchedEffect(state.loggedOut) {
         if (state.loggedOut) onLoggedOut()
@@ -57,17 +60,17 @@ fun SettingsScreen(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.Outlined.ArrowBack, "Back",
+                    Icon(Icons.Outlined.ArrowBack, stringResource(R.string.back),
                         tint = MaterialTheme.colorScheme.primary)
                 }
-                Text("Settings", style = MaterialTheme.typography.headlineMedium,
+                Text(stringResource(R.string.settings), style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.onBackground)
             }
 
             Spacer(Modifier.height(24.dp))
 
             // ── ACCOUNT ───────────────────────────────────────────────────────
-            SectionLabel("Account")
+            SectionLabel(stringResource(R.string.section_account))
             Spacer(Modifier.height(8.dp))
             SettingsCard(isDark) {
                 Column {
@@ -77,7 +80,7 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column {
-                            Text("Connected to",
+                            Text(stringResource(R.string.connected_to),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(state.serverUrl ?: "—",
@@ -99,7 +102,7 @@ fun SettingsScreen(
                         Icon(Icons.Outlined.Logout, null,
                             tint = ErrorRed, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Sign out", color = ErrorRed)
+                        Text(stringResource(R.string.sign_out), color = ErrorRed)
                     }
                 }
             }
@@ -107,13 +110,13 @@ fun SettingsScreen(
             Spacer(Modifier.height(24.dp))
 
             // ── SECURITY ──────────────────────────────────────────────────────
-            SectionLabel("Security")
+            SectionLabel(stringResource(R.string.section_security))
             Spacer(Modifier.height(8.dp))
             SettingsCard(isDark) {
                 ToggleRow(
                     icon     = Icons.Outlined.Fingerprint,
-                    title    = "App lock",
-                    subtitle = "Require biometrics when opening Bkmrks",
+                    title    = stringResource(R.string.app_lock),
+                    subtitle = stringResource(R.string.app_lock_info),
                     checked  = state.biometricEnabled,
                     enabled  = state.biometricAvailable,
                     onCheckedChange = vm::toggleBiometric,
@@ -123,112 +126,107 @@ fun SettingsScreen(
             Spacer(Modifier.height(24.dp))
 
             // ── DISPLAY ───────────────────────────────────────────────────────
-            SectionLabel("Display")
+            SectionLabel(stringResource(R.string.section_display))
             Spacer(Modifier.height(8.dp))
             SettingsCard(isDark) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Outlined.FormatSize, null,
-                            tint     = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp))
-                        Spacer(Modifier.width(12.dp))
-                        Column {
-                            Text("Text size",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onBackground)
-                            Text("Adjust the size of text throughout Bkmrks",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                    Spacer(Modifier.height(12.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        TextScale.entries.forEach { scale ->
-                            val selected = state.textScale == scale
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(
-                                        if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
-                                        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                                    )
-                                    .border(
-                                        width = 1.dp,
-                                        color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
-                                                else MaterialTheme.colorScheme.outline,
-                                        shape = RoundedCornerShape(10.dp),
-                                    )
-                                    .clickable { vm.setTextScale(scale) }
-                                    .padding(vertical = 10.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(
-                                    scale.label,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = if (selected) MaterialTheme.colorScheme.primary
-                                            else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    textAlign = TextAlign.Center,
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(16.dp))
-            SettingsCard(isDark) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Icon(
-                            Icons.Outlined.FontDownload, null,
-                            tint     = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp),
-                        )
-                        Spacer(Modifier.width(12.dp))
-                        Column {
-                            Text(
-                                "DM Serif + Inter Tight",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onBackground,
-                            )
-                            Text(
-                                "Use custom font pairing instead of system fonts",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    CardTitle(Icons.Outlined.Palette, R.string.color_profile, R.string.color_profile_info)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ColorProfile.entries.forEach { profile ->
+                            ProfileTile(
+                                profile  = profile,
+                                selected = profile == state.colorProfile,
+                                onClick  = { vm.setColorProfile(profile) },
+                                modifier = Modifier.weight(1f),
                             )
                         }
                     }
-                    Switch(
-                        checked         = state.useCustomFont,
-                        onCheckedChange = vm::setUseCustomFont,
+                    ChoiceRow(
+                        options  = listOf(
+                            false to stringResource(R.string.light),
+                            true to stringResource(R.string.dark),
+                        ),
+                        selected = state.isDark,
+                        onSelect = vm::setDark,
                     )
                 }
             }
 
             Spacer(Modifier.height(16.dp))
-            SectionLabel("Integrations")
+            SettingsCard(isDark) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    CardTitle(Icons.Outlined.Translate, R.string.language, R.string.language_info)
+                    // Empty tag: follow the system
+                    ChoiceRow(
+                        options  = listOf(
+                            "" to stringResource(R.string.language_system),
+                            "de" to "Deutsch",
+                            "en" to "English",
+                        ),
+                        selected = AppCompatDelegate.getApplicationLocales()[0]?.language.orEmpty(),
+                        onSelect = {
+                            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(it))
+                        },
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(16.dp))
+            SettingsCard(isDark) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    CardTitle(Icons.Outlined.FormatSize, R.string.text_size, R.string.text_size_info)
+                    Spacer(Modifier.height(12.dp))
+                    ChoiceRow(
+                        options  = TextScale.entries.map { it to stringResource(it.label) },
+                        selected = state.textScale,
+                        onSelect = vm::setTextScale,
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(16.dp))
+            SettingsCard(isDark) {
+                ToggleRow(
+                    icon     = Icons.Outlined.FontDownload,
+                    title    = "DM Serif + Inter Tight",
+                    subtitle = stringResource(R.string.font_info),
+                    checked  = state.useCustomFont,
+                    onCheckedChange = vm::setUseCustomFont,
+                )
+            }
+
+            Spacer(Modifier.height(24.dp))
+
+            // ── LINKS ─────────────────────────────────────────────────────────
+            SectionLabel(stringResource(R.string.section_links))
+            Spacer(Modifier.height(8.dp))
+            SettingsCard(isDark) {
+                ToggleRow(
+                    icon     = Icons.Outlined.OpenInBrowser,
+                    title    = stringResource(R.string.open_externally),
+                    subtitle = stringResource(R.string.open_externally_info),
+                    checked  = state.openExternally,
+                    onCheckedChange = vm::setOpenExternally,
+                )
+            }
+
+            Spacer(Modifier.height(24.dp))
+            SectionLabel(stringResource(R.string.section_integrations))
             Spacer(Modifier.height(8.dp))
             SettingsCard(isDark) {
                 ToggleRow(
                     icon     = Icons.Outlined.Alarm,
                     title    = "Tasks.org",
                     subtitle = if (state.tasksInstalled)
-                        "Add bookmarks as reminders in Tasks.org"
+                        stringResource(R.string.tasks_info)
                     else
-                        "Tasks.org is not installed",
+                        stringResource(R.string.tasks_missing),
                     checked  = state.tasksEnabled,
                     enabled  = state.tasksInstalled,
                     onCheckedChange = vm::toggleTasks,
@@ -238,20 +236,40 @@ fun SettingsScreen(
             Spacer(Modifier.height(24.dp))
 
             // ── SYNC ──────────────────────────────────────────────────────────
-            SectionLabel("Sync")
+            SectionLabel(stringResource(R.string.section_sync))
             Spacer(Modifier.height(8.dp))
+            SettingsCard(isDark) {
+                ToggleRow(
+                    icon     = Icons.Outlined.CloudSync,
+                    title    = stringResource(R.string.background_sync),
+                    subtitle = stringResource(R.string.background_sync_info, SyncWorker.INTERVAL_HOURS.toInt()),
+                    checked  = state.backgroundSync,
+                    onCheckedChange = vm::setBackgroundSync,
+                )
+            }
+
+            Spacer(Modifier.height(16.dp))
             SettingsCard(isDark) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(16.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column {
-                        Text("Manual sync",
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.manual_sync),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onBackground)
                         Text(
-                            if (state.isSyncing) "Syncing..." else "Last synced: ${state.lastSynced}",
+                            when {
+                                state.isSyncing        -> stringResource(R.string.syncing)
+                                state.syncFailed       -> stringResource(R.string.sync_failed_short)
+                                state.lastSync == null -> stringResource(R.string.never_synced)
+                                else                   -> stringResource(
+                                    R.string.last_synced,
+                                    DateUtils.formatDateTime(context, state.lastSync!!,
+                                        DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME),
+                                )
+                            },
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -261,7 +279,7 @@ fun SettingsScreen(
                             strokeWidth = 2.dp, color = MaterialTheme.colorScheme.primary)
                     } else {
                         IconButton(onClick = vm::sync) {
-                            Icon(Icons.Outlined.Sync, "Sync now",
+                            Icon(Icons.Outlined.Sync, stringResource(R.string.sync_now),
                                 tint = MaterialTheme.colorScheme.primary)
                         }
                     }
@@ -271,15 +289,15 @@ fun SettingsScreen(
             Spacer(Modifier.height(24.dp))
 
             // ── SUPPORT ───────────────────────────────────────────────────────
-            SectionLabel("Support")
+            SectionLabel(stringResource(R.string.section_support))
             Spacer(Modifier.height(8.dp))
             SettingsCard(isDark) {
                 Column {
                     // 1. Donation
                     SupportRow(
                         icon     = Icons.Outlined.Favorite,
-                        title    = "Support the original developer",
-                        subtitle = "Bkmrks is based on Merk by Andrei Barburas",
+                        title    = stringResource(R.string.support_original),
+                        subtitle = stringResource(R.string.support_original_info),
                         onClick  = {
                             context.startActivity(Intent(Intent.ACTION_VIEW,
                                 Uri.parse("https://bunq.me/barburasdonations?description=Donation%20from%20Merk")))
@@ -289,8 +307,8 @@ fun SettingsScreen(
                     // 2. Website
                     SupportRow(
                         icon     = Icons.Outlined.Language,
-                        title    = "Original app: Merk",
-                        subtitle = "The project Bkmrks was forked from",
+                        title    = stringResource(R.string.original_app),
+                        subtitle = stringResource(R.string.original_app_info),
                         onClick  = {
                             context.startActivity(Intent(Intent.ACTION_VIEW,
                                 Uri.parse("https://github.com/andreibarburas/merk-android")))
@@ -300,8 +318,8 @@ fun SettingsScreen(
                     // 3. GitHub
                     SupportRow(
                         icon     = Icons.Outlined.Code,
-                        title    = "View on GitHub",
-                        subtitle = "Report issues, request features, or contribute",
+                        title    = stringResource(R.string.view_on_github),
+                        subtitle = stringResource(R.string.view_on_github_info),
                         onClick  = {
                             context.startActivity(Intent(Intent.ACTION_VIEW,
                                 Uri.parse("https://github.com/VossiVersuchtsMal/nextcloud-bookmark-android-app")))
@@ -312,7 +330,7 @@ fun SettingsScreen(
 
             Spacer(Modifier.height(32.dp))
             Text(
-                "Bkmrks · based on Merk 1.3.0 by Andrei Barburas · GPLv3",
+                stringResource(R.string.credits),
                 style     = MaterialTheme.typography.labelSmall,
                 color     = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -333,6 +351,103 @@ private fun SectionLabel(text: String) {
 }
 
 @Composable
+private fun CardTitle(icon: ImageVector, @StringRes title: Int, @StringRes subtitle: Int) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null,
+            tint     = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(12.dp))
+        Column {
+            Text(stringResource(title),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onBackground)
+            Text(stringResource(subtitle),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** Options side by side, exactly one of them selected. */
+@Composable
+private fun <T> ChoiceRow(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        options.forEach { (value, label) ->
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .choice(value == selected) { onSelect(value) }
+                    .padding(vertical = 10.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (value == selected) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Modifier.choice(selected: Boolean, onClick: () -> Unit): Modifier = this
+    .clip(RoundedCornerShape(10.dp))
+    .background(
+        if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+    )
+    .border(
+        width = 1.dp,
+        color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
+                else MaterialTheme.colorScheme.outline,
+        shape = RoundedCornerShape(10.dp),
+    )
+    .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+
+/** Shows the logo on the background and in the colors of [profile], with its glow. */
+@Composable
+private fun ProfileTile(
+    profile: ColorProfile,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    CompositionLocalProvider(LocalColorProfile provides profile) {
+        val colors = palette
+        val shape  = RoundedCornerShape(14.dp)
+        Column(
+            modifier = modifier
+                .clip(shape)
+                .background(colors.background)
+                .background(Brush.radialGradient(listOf(colors.accent.copy(alpha = 0.28f), Color.Transparent)))
+                .border(
+                    width = if (selected) 2.dp else 1.dp,
+                    color = if (selected) colors.accent else colors.accent.copy(alpha = 0.2f),
+                    shape = shape,
+                )
+                .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+                .padding(vertical = 14.dp, horizontal = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            AppLogoMark(Modifier.height(36.dp))
+            Text(
+                stringResource(profile.label),
+                style     = MaterialTheme.typography.labelSmall,
+                color     = if (selected) colors.accent else colors.textDim,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+@Composable
 private fun SettingsCard(isDark: Boolean, content: @Composable () -> Unit) {
     val tint = if (isDark) Color.White else Color.Black
     Box(modifier = Modifier.fillMaxWidth().glassCard(cornerRadius = 16.dp, tint = tint)) {
@@ -343,32 +458,6 @@ private fun SettingsCard(isDark: Boolean, content: @Composable () -> Unit) {
 @Composable
 private fun SupportRow(
     icon: ImageVector,
-    title: String,
-    subtitle: String,
-    onClick: () -> Unit,
-) {
-    TextButton(
-        onClick  = onClick,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
-    ) {
-        Icon(icon, null,
-            tint     = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(10.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title,
-                color = MaterialTheme.colorScheme.onBackground,
-                style = MaterialTheme.typography.bodyMedium)
-            Text(subtitle,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelSmall)
-        }
-    }
-}
-
-@Composable
-private fun SupportRow(
-    icon: Painter,
     title: String,
     subtitle: String,
     onClick: () -> Unit,

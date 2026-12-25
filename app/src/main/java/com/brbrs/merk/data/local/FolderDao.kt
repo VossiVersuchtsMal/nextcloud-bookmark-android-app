@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface FolderDao {
 
-    @Query("SELECT * FROM folders WHERE isPendingDelete = 0 ORDER BY title ASC")
+    @Query("SELECT * FROM folders WHERE isPendingDelete = 0 ORDER BY title COLLATE NOCASE ASC")
     fun observeAll(): Flow<List<FolderEntity>>
 
     @Query("SELECT * FROM folders WHERE id = :id")
@@ -23,4 +23,11 @@ interface FolderDao {
 
     @Query("DELETE FROM folders")
     suspend fun deleteAll()
+
+    /** Replaces the local copy, so folders deleted or moved on the server disappear here too. */
+    @Transaction
+    suspend fun replaceAll(folders: List<FolderEntity>) {
+        deleteAll()
+        upsertAll(folders)
+    }
 }

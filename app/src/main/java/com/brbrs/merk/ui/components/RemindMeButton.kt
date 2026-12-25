@@ -7,7 +7,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.brbrs.merk.R
 import com.brbrs.merk.tasks.TasksOrgHelper
 import com.brbrs.merk.ui.theme.*
 
@@ -29,24 +31,24 @@ fun RemindMeButton(
     if (!tasksEnabled) return
     if (!TasksOrgHelper.isInstalled(context)) return
 
-    val taskTitle = "Read: ${bookmarkTitle.ifBlank { bookmarkUrl }}"
+    val taskTitle = stringResource(R.string.task_title, bookmarkTitle.ifBlank { bookmarkUrl })
     val taskNotes = bookmarkUrl
 
     if (iconOnly) {
         IconButton(
             onClick = { TasksOrgHelper.createTask(context, taskTitle, taskNotes) }
         ) {
-            Icon(Icons.Outlined.Alarm, contentDescription = "Add to Tasks.org", tint = SlateText)
+            Icon(Icons.Outlined.Alarm, contentDescription = stringResource(R.string.add_to_tasks), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     } else {
         OutlinedButton(
             onClick  = { TasksOrgHelper.createTask(context, taskTitle, taskNotes) },
             modifier = Modifier.fillMaxWidth(),
-            colors   = ButtonDefaults.outlinedButtonColors(contentColor = CyanPrimary),
+            colors   = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
         ) {
             Icon(Icons.Outlined.Alarm, null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
-            Text("Add to Tasks.org")
+            Text(stringResource(R.string.add_to_tasks))
         }
     }
 }

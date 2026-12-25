@@ -4,11 +4,13 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.fragment.app.FragmentActivity
+import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.*
+import com.brbrs.merk.settings.AppPreferences
 import com.brbrs.merk.ui.BookmarksNavHost
 import com.brbrs.merk.ui.theme.BookmarksTheme
+import com.brbrs.merk.ui.theme.ColorProfile
 import com.brbrs.merk.ui.theme.FontPreference
 import com.brbrs.merk.ui.theme.TextScalePreference
 import com.brbrs.merk.ui.theme.ThemeRepository
@@ -16,11 +18,12 @@ import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class MainActivity : FragmentActivity() {
+class MainActivity : AppCompatActivity() {
 
     @Inject lateinit var themeRepository: ThemeRepository
     @Inject lateinit var textScalePreference: TextScalePreference
     @Inject lateinit var fontPreference: FontPreference
+    @Inject lateinit var appPreferences: AppPreferences
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,7 +38,13 @@ class MainActivity : FragmentActivity() {
                 initialValue = com.brbrs.merk.ui.theme.TextScale.DEFAULT
             )
             val useCustomFont  by fontPreference.useCustomFont.collectAsStateWithLifecycle(initialValue = false)
-            BookmarksTheme(isDark = isDark, textScale = textScale.multiplier, useCustomFont = useCustomFont) {
+            val profile        by appPreferences.colorProfile.collectAsStateWithLifecycle(initialValue = ColorProfile.EMBER)
+            BookmarksTheme(
+                isDark        = isDark,
+                textScale     = textScale.multiplier,
+                useCustomFont = useCustomFont,
+                profile       = profile,
+            ) {
                 BookmarksNavHost(
                     sharedUrl   = sharedUrl,
                     sharedTitle = sharedTitle,

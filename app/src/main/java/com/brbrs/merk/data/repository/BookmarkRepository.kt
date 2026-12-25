@@ -6,9 +6,21 @@ import com.brbrs.merk.data.local.BookmarkEntity
 import com.brbrs.merk.data.local.FolderDao
 import com.brbrs.merk.data.local.FolderEntity
 import com.brbrs.merk.network.BookmarksApiClient
+import com.brbrs.merk.data.searchKey
+import com.brbrs.merk.data.tagList
+import com.brbrs.merk.settings.AppPreferences
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -19,21 +31,18 @@ class BookmarkRepository @Inject constructor(
     private val folderDao: FolderDao,
     private val apiClient: BookmarksApiClient,
     private val authManager: AuthManager,
+    private val preferences: AppPreferences,
 ) {
-    fun observeAll(): Flow<List<BookmarkEntity>> = bookmarkDao.observeAll()
-    fun search(query: String): Flow<List<BookmarkEntity>> = bookmarkDao.search(query)
-    fun filterByTag(tag: String): Flow<List<BookmarkEntity>> = bookmarkDao.filterByTag(tag)
-    fun filterByFolder(folderId: Long): Flow<List<BookmarkEntity>> = bookmarkDao.filterByFolder(folderId)
-    fun observeFolders(): Flow<List<FolderEntity>> = folderDao.observeAll()
+    // Outlives the screens: closing the editor must not cancel an upload half way
+    private val scope     = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    // Two syncs at the same time would upload new bookmarks twice
+    private val syncMutex = Mutex()
 
-    suspend fun getAllTags(): List<String> = withContext(Dispatchers.IO) {
-        bookmarkDao.getAllTagStrings()
-            .flatMap { it.split(",") }
-            .map { it.trim() }
-            .filter { it.isNotBlank() }
-            .distinct()
-            .sorted()
-    }
+    fun observeAll(): Flow<List<BookmarkEntity>> = bookmarkDao.observeAll()
+    fun observeTags(): Flow<List<String>> = bookmarkDao.observeAll().map { bookmarks ->
+        bookmarks.flatMap { it.tagList() }.distinct().sortedBy { it.searchKey() }
+    }.distinctUntilChanged().flowOn(Dispatchers.Default)
+    fun observeFolders(): Flow<List<FolderEntity>> = folderDao.observeAll()
 
     suspend fun getById(id: Long): BookmarkEntity? = withContext(Dispatchers.IO) {
         bookmarkDao.getById(id)
@@ -58,7 +67,11 @@ class BookmarkRepository @Inject constructor(
             }
         }
 
-    suspend fun sync(): Result<Unit> = withContext(Dispatchers.IO) {
+    fun syncInBackground() { scope.launch { sync() } }
+
+    suspend fun sync(): Result<Unit> = scope.async { syncMutex.withLock { runSync() } }.await()
+
+    private suspend fun runSync(): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
             val creds = authManager.credentials.firstOrNull() ?: return@runCatching
 
@@ -80,20 +93,30 @@ class BookmarkRepository @Inject constructor(
                 bookmarkDao.deleteById(pending.id)
             }
 
-            // 3. Pull remote — delete anything no longer on the server
-            val remote = apiClient.fetchAllBookmarks(creds)
-            val remoteIds = remote.map { it.id }.toSet()
-            bookmarkDao.deleteNotIn(remoteIds.toList())
-            bookmarkDao.upsertAll(remote.map { it.copy(isDirty = false) })
-
-            // 4. Pull folders
+            // 3. Pull folders
             val folders = apiClient.fetchFolders(creds)
-            folderDao.upsertAll(folders)
+            folderDao.replaceAll(folders)
+            val folderNames = folders.associate { it.id to it.title }
+
+            // 4. Pull bookmarks — delete anything no longer on the server and keep
+            //    whatever was changed on the device in the meantime
+            val remote    = apiClient.fetchAllBookmarks(creds)
+            val remoteIds = remote.mapTo(HashSet()) { it.id }
+            bookmarkDao.getCleanIds().filterNot { it in remoteIds }.chunked(500)
+                .forEach { bookmarkDao.deleteClean(it) }
+            val changed = bookmarkDao.getLocallyChangedIds().toSet()
+            bookmarkDao.upsertAll(
+                remote.filterNot { it.id in changed }
+                    .map { it.copy(folderName = folderNames[it.folderId].orEmpty()) }
+            )
+
+            preferences.setLastSync(System.currentTimeMillis())
         }
     }
 
     suspend fun clearLocalData() = withContext(Dispatchers.IO) {
         bookmarkDao.deleteAll()
         folderDao.deleteAll()
+        preferences.clearLastSync()
     }
 }
