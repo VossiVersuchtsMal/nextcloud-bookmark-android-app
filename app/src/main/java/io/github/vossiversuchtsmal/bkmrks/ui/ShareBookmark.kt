@@ -3,7 +3,7 @@ package io.github.vossiversuchtsmal.bkmrks.ui
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import io.github.vossiversuchtsmal.bkmrks.MainActivity
+import io.github.vossiversuchtsmal.bkmrks.AppActivity
 
 /** Lets the user send a bookmark to another app. */
 fun shareBookmark(context: Context, title: String, url: String) {
@@ -14,6 +14,6 @@ fun shareBookmark(context: Context, title: String, url: String) {
     }
     val chooser = Intent.createChooser(send, null)
         // Bkmrks accepts shared links itself, but the bookmark is already here
-        .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(context, MainActivity::class.java)))
+        .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(context, AppActivity::class.java)))
     context.startActivity(chooser)
 }

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.2 (2026-12-25)
+
+### New
+
+- The app icon on the home screen follows the color profile
+
+### Fixed
+
+- The keyboard no longer covers the field you are typing in, neither when editing a bookmark nor when signing in. Suggestions for tags and folders stay visible above it.
+
 ## 1.0.1 (2026-12-25)
 
 ### New

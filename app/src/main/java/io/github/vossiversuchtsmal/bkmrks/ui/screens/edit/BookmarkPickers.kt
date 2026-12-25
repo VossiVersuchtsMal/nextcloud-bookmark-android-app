@@ -1,11 +1,14 @@
 package io.github.vossiversuchtsmal.bkmrks.ui.screens.edit
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -16,10 +19,16 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.github.vossiversuchtsmal.bkmrks.R
 import io.github.vossiversuchtsmal.bkmrks.data.FolderTree
@@ -28,8 +37,13 @@ import io.github.vossiversuchtsmal.bkmrks.data.searchKey
 import io.github.vossiversuchtsmal.bkmrks.ui.components.FolderLetterIndex
 import io.github.vossiversuchtsmal.bkmrks.ui.components.TagCloud
 import io.github.vossiversuchtsmal.bkmrks.ui.components.TagLetterIndex
+import kotlinx.coroutines.delay
 
 private const val PATH_SEPARATOR = " › "
+
+/** Space kept free below a search field, so that the results show above the keyboard. */
+private val RESULTS_HEIGHT = 160.dp
+private const val SETTLE_MILLIS = 120L
 
 /** Chosen tags, a text field, and all existing tags: by letter, or matching what is typed. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -185,6 +199,7 @@ private fun PickerRow(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun PickerTextField(
     value: String,
@@ -193,6 +208,21 @@ private fun PickerTextField(
     onDone: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
+    val intoView = remember { BringIntoViewRequester() }
+    var focused by remember { mutableStateOf(false) }
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    val density = LocalDensity.current
+    val keyboardHeight = WindowInsets.ime.getBottom(density)
+    // In landscape there is only room for the field itself
+    val hasRoom = LocalConfiguration.current.screenHeightDp >= 480
+    LaunchedEffect(focused, keyboardHeight, value, size) {
+        if (focused && hasRoom && keyboardHeight > 0) {
+            // The keyboard slides in and the results change; scroll once the layout has settled
+            delay(SETTLE_MILLIS)
+            val results = with(density) { RESULTS_HEIGHT.toPx() }
+            intoView.bringIntoView(Rect(0f, 0f, size.width.toFloat(), size.height + results))
+        }
+    }
     OutlinedTextField(
         value           = value,
         onValueChange   = onValue,
@@ -202,7 +232,11 @@ private fun PickerTextField(
         },
         trailingIcon    = trailing,
         singleLine      = true,
-        modifier        = Modifier.fillMaxWidth(),
+        modifier        = Modifier
+            .fillMaxWidth()
+            .bringIntoViewRequester(intoView)
+            .onSizeChanged { size = it }
+            .onFocusChanged { focused = it.isFocused },
         shape           = RoundedCornerShape(12.dp),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
         keyboardActions = if (onDone == null) KeyboardActions.Default else KeyboardActions(onDone = { onDone() }),

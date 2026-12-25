@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string-array name="changes_1_0_2">
+        <item>Das App-Symbol auf dem Startbildschirm passt sich dem Farbprofil an</item>
+        <item>Die Tastatur verdeckt das Eingabefeld nicht mehr</item>
+        <item>Vorschläge für Tags und Ordner bleiben über der Tastatur sichtbar</item>
+    </string-array>
     <string-array name="changes_1_0_1">
         <item>Lesezeichen mit anderen Apps teilen, über das Menü in der Liste oder in der geöffneten Seite</item>
         <item>Diese Versionsliste, einmal nach jedem Update und jederzeit in den Einstellungen</item>

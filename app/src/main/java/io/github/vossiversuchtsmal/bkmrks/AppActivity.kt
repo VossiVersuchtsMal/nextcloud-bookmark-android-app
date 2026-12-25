@@ -17,7 +17,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class MainActivity : AppCompatActivity() {
+class AppActivity : AppCompatActivity() {
 
     @Inject lateinit var themeRepository: ThemeRepository
     @Inject lateinit var textScalePreference: TextScalePreference
@@ -47,6 +47,12 @@ class MainActivity : AppCompatActivity() {
                 )
             }
         }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // Not while the app is in use: the home screen reloads the icon and may close the app
+        if (!isChangingConfigurations) AppIcon.update(applicationContext, appPreferences)
     }
 
     override fun onNewIntent(intent: Intent) {
