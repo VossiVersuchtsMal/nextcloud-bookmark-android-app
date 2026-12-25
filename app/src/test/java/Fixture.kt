@@ -74,7 +74,7 @@ class Env(login: Boolean = true, shownServer: String? = null, cert: String? = nu
     val ctx: Application = ApplicationProvider.getApplicationContext()
     private fun ds(n: String) = PreferenceDataStoreFactory.create { File(ctx.filesDir, "$n${System.nanoTime()}.preferences_pb") }
     val server = Server().also { if (cert != null) it.web.useHttps(tls(cert), false); it.web.start() }
-    val base = if (cert != null) "https://localhost:${server.web.port}" else server.web.url("/").toString().trimEnd('/')
+    val base = if (cert != null) "https://localhost:${server.web.port}" else "http://127.0.0.1:${server.web.port}"
     val db = Room.inMemoryDatabaseBuilder(ctx, BookmarksDatabase::class.java).build()
     val settings = ds("s")
     val trust = CertificateTrust(ctx)

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.3 (not released yet)
+
+### Fixed
+
+- A page shared from the browser: the editor closes again after saving or with ✕ when the app lock is on, and returns to the browser
+- The editor closes as soon as a bookmark is saved, instead of waiting for the message to disappear
+- Turning the phone while adding a shared page no longer opens the editor twice
+
 ## 1.0.2 (2026-12-25)
 
 ### New

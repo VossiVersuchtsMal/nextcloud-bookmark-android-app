@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string-array name="changes_1_0_3">
+        <item>Pages shared from the browser can be saved and closed again when the app lock is on</item>
+        <item>The editor closes as soon as a bookmark is saved</item>
+    </string-array>
     <string-array name="changes_1_0_2">
         <item>The app icon on the home screen follows the color profile</item>
         <item>The keyboard no longer covers the field you are typing in</item>

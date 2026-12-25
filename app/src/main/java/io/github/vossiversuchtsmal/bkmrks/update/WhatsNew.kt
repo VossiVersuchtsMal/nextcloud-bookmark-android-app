@@ -20,6 +20,7 @@ class Release(val version: String, @ArrayRes val changes: Int)
 
 /** Newest first. Every release gets an entry here and its texts in whats_new.xml. */
 val RELEASES = listOf(
+    Release("1.0.3", R.array.changes_1_0_3),
     Release("1.0.2", R.array.changes_1_0_2),
     Release("1.0.1", R.array.changes_1_0_1),
     Release("1.0.0", R.array.changes_1_0_0),

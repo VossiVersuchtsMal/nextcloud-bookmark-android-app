@@ -1,6 +1,8 @@
 package io.github.vossiversuchtsmal.bkmrks.ui
 
+import android.app.Activity
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.*
 import androidx.navigation.compose.*
@@ -36,6 +38,7 @@ fun BookmarksNavHost(
     val navController   = rememberNavController()
     val authVm: AuthViewModel = hiltViewModel()
     val authState by authVm.authState.collectAsState()
+    val activity = LocalContext.current as? Activity
 
     val startDest = when {
         !authState.isLoggedIn      -> Routes.LOGIN
@@ -44,7 +47,9 @@ fun BookmarksNavHost(
     }
 
     LaunchedEffect(sharedUrl, authState.isLoggedIn) {
-        if (sharedUrl != null && authState.isLoggedIn && !authState.biometricEnabled) {
+        // After a rotation the editor is already open
+        val open = navController.currentDestination?.route == Routes.EDIT
+        if (sharedUrl != null && authState.isLoggedIn && !authState.biometricEnabled && !open) {
             navController.navigate(Routes.ADD)
         }
     }
@@ -106,11 +111,18 @@ fun BookmarksNavHost(
             arguments = listOf(navArgument("bookmarkId") { type = NavType.LongType }),
         ) { back ->
             val bookmarkId = back.arguments?.getLong("bookmarkId") ?: -1L
+            val close = {
+                // A shared page goes back to the app it came from. After the app lock there
+                // is no other screen behind the editor to return to.
+                if (bookmarkId == -1L && sharedUrl != null) activity?.finish()
+                else navController.popBackStack(Routes.EDIT, inclusive = true)
+                Unit
+            }
             EditBookmarkScreen(
                 prefillUrl   = if (bookmarkId == -1L) sharedUrl else null,
                 prefillTitle = if (bookmarkId == -1L) sharedTitle else null,
-                onSaved      = { navController.popBackStack() },
-                onDismiss    = { navController.popBackStack() },
+                onSaved      = close,
+                onDismiss    = close,
             )
         }
 

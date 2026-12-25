@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string-array name="changes_1_0_3">
+        <item>Aus dem Browser geteilte Seiten lassen sich auch mit App-Sperre wieder speichern und schließen</item>
+        <item>Das Bearbeiten-Fenster schließt sich sofort nach dem Speichern</item>
+    </string-array>
     <string-array name="changes_1_0_2">
         <item>Das App-Symbol auf dem Startbildschirm passt sich dem Farbprofil an</item>
         <item>Die Tastatur verdeckt das Eingabefeld nicht mehr</item>

@@ -1,5 +1,6 @@
 package io.github.vossiversuchtsmal.bkmrks.ui.screens.edit
 
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -18,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -43,7 +45,7 @@ fun EditBookmarkScreen(
     val isEdit = state.id != NEW
     val savedMessage = stringResource(if (isEdit) R.string.bookmark_updated else R.string.bookmark_saved)
     val keyboardController = LocalSoftwareKeyboardController.current
-    val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
 
     // Handle back gesture / back button — dismiss like the X button
     BackHandler(enabled = !state.isSaved) { onDismiss() }
@@ -56,9 +58,9 @@ fun EditBookmarkScreen(
 
     LaunchedEffect(state.isSaved) {
         if (state.isSaved) {
-            // Dismiss keyboard first so snackbar appears above it
             keyboardController?.hide()
-            snackbarHostState.showSnackbar(message = savedMessage, duration = SnackbarDuration.Short)
+            // A toast stays visible when the editor closes, so nobody has to wait for it
+            Toast.makeText(context.applicationContext, savedMessage, Toast.LENGTH_SHORT).show()
             onSaved()
         }
     }
@@ -189,19 +191,6 @@ fun EditBookmarkScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
-            )
-        },
-        snackbarHost = {
-            SnackbarHost(
-                hostState = snackbarHostState,
-                snackbar  = { data ->
-                    Snackbar(
-                        snackbarData   = data,
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor   = MaterialTheme.colorScheme.onPrimary,
-                        shape          = RoundedCornerShape(12.dp),
-                    )
-                }
             )
         },
     ) { padding ->
