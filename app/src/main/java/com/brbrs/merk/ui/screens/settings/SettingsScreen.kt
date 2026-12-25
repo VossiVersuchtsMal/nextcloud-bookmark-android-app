@@ -113,7 +113,7 @@ fun SettingsScreen(
                 ToggleRow(
                     icon     = Icons.Outlined.Fingerprint,
                     title    = "App lock",
-                    subtitle = "Require biometrics when opening Merk",
+                    subtitle = "Require biometrics when opening Bkmrks",
                     checked  = state.biometricEnabled,
                     enabled  = state.biometricAvailable,
                     onCheckedChange = vm::toggleBiometric,
@@ -136,7 +136,7 @@ fun SettingsScreen(
                             Text("Text size",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onBackground)
-                            Text("Adjust the size of text throughout Merk",
+                            Text("Adjust the size of text throughout Bkmrks",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
@@ -278,8 +278,8 @@ fun SettingsScreen(
                     // 1. Donation
                     SupportRow(
                         icon     = Icons.Outlined.Favorite,
-                        title    = "Buy me a coffee",
-                        subtitle = "If Merk saves you time, a small tip means a lot",
+                        title    = "Support the original developer",
+                        subtitle = "Bkmrks is based on Merk by Andrei Barburas",
                         onClick  = {
                             context.startActivity(Intent(Intent.ACTION_VIEW,
                                 Uri.parse("https://bunq.me/barburasdonations?description=Donation%20from%20Merk")))
@@ -289,11 +289,11 @@ fun SettingsScreen(
                     // 2. Website
                     SupportRow(
                         icon     = Icons.Outlined.Language,
-                        title    = "More by andrei BARBURAS",
-                        subtitle = "See what else I'm building at barburas.com",
+                        title    = "Original app: Merk",
+                        subtitle = "The project Bkmrks was forked from",
                         onClick  = {
                             context.startActivity(Intent(Intent.ACTION_VIEW,
-                                Uri.parse("https://barburas.com")))
+                                Uri.parse("https://github.com/andreibarburas/merk-android")))
                         },
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline)
@@ -304,18 +304,7 @@ fun SettingsScreen(
                         subtitle = "Report issues, request features, or contribute",
                         onClick  = {
                             context.startActivity(Intent(Intent.ACTION_VIEW,
-                                Uri.parse("https://github.com/andreibarburas/android-apps")))
-                        },
-                    )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-                    // 4. Reddit
-                    SupportRow(
-                        icon     = painterResource(R.drawable.ic_reddit),
-                        title    = "Join r/BarburasLab",
-                        subtitle = "Discuss Merk and my other apps on Reddit",
-                        onClick  = {
-                            context.startActivity(Intent(Intent.ACTION_VIEW,
-                                Uri.parse("https://www.reddit.com/r/BarburasLab/")))
+                                Uri.parse("https://github.com/VossiVersuchtsMal/nextcloud-bookmark-android-app")))
                         },
                     )
                 }
@@ -323,7 +312,7 @@ fun SettingsScreen(
 
             Spacer(Modifier.height(32.dp))
             Text(
-                "Merk 1.3.0 · by andrei BARBURAS",
+                "Bkmrks · based on Merk 1.3.0 by Andrei Barburas · GPLv3",
                 style     = MaterialTheme.typography.labelSmall,
                 color     = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

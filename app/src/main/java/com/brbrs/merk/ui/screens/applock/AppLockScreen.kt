@@ -16,7 +16,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import com.brbrs.merk.biometric.BiometricHelper
-import com.brbrs.merk.ui.components.MerkLogo
+import com.brbrs.merk.ui.components.AppLogo
 import com.brbrs.merk.ui.theme.*
 
 @Composable
@@ -34,8 +34,8 @@ fun AppLockScreen(onUnlocked: () -> Unit) {
     fun triggerBiometric() {
         BiometricHelper.prompt(
             activity  = activity,
-            title     = "Merk",
-            subtitle  = "Unlock Merk",
+            title     = "Bkmrks",
+            subtitle  = "Unlock Bkmrks",
             onSuccess = onUnlocked,
             onFail    = { msg -> error = msg },
         )
@@ -68,7 +68,7 @@ fun AppLockScreen(onUnlocked: () -> Unit) {
 
             Column(horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                MerkLogo(modifier = Modifier.height(48.dp))
+                AppLogo(modifier = Modifier.height(48.dp))
                 Text(
                     error ?: "Touch the sensor to unlock",
                     style = MaterialTheme.typography.bodyMedium,

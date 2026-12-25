@@ -119,7 +119,7 @@ fun EditBookmarkScreen(
                 title = {
                     Text(
                         when {
-                            prefillUrl != null -> "Save to Merk"
+                            prefillUrl != null -> "Save to Bkmrks"
                             isEdit             -> "Edit bookmark"
                             else               -> "Add bookmark"
                         },

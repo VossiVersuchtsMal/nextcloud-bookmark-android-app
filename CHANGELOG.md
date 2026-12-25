@@ -1,11 +1,14 @@
 # Changelog
 
-All notable changes to Merk are documented here.
+All notable changes to Bkmrks are documented here. Bkmrks is a fork of Merk by Andrei Barburas; versions up to 1.3.0 are releases of the original app.
 
 ## [Unreleased] - fork, 2026-12-25
 
 - 🐛 Fixed: typing in the search bar no longer scrambles letters (the cursor jumped back to the start while results were loading)
 - 🐛 Fixed: the settings icon in the top bar is no longer cut off or hidden on small screens, with large text or while syncing
+- 🔒 Security: server certificates and host names are now verified. Previously any certificate was accepted. Self-signed certificates need their CA installed on the device.
+- ✏️ Changed: renamed to Bkmrks with its own application ID, so it installs alongside Merk
+- ✏️ Changed: links in Settings point to this fork and credit the original project
 
 ---
 

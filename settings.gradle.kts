@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Merk"
+rootProject.name = "Bkmrks"
 include(":app")

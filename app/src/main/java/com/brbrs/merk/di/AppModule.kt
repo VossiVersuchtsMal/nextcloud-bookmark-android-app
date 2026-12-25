@@ -17,12 +17,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
-import java.security.KeyStore
-import java.security.cert.X509Certificate
 import java.util.concurrent.TimeUnit
 import javax.inject.Qualifier
 import javax.inject.Singleton
-import javax.net.ssl.*
 
 // Qualifier so Hilt knows which DataStore to inject where
 @Qualifier
@@ -52,44 +49,22 @@ object AppModule {
         )
 
     @Provides @Singleton
-    fun provideOkHttpClient(@ApplicationContext context: Context): OkHttpClient {
-        val trustManager = buildUserAwareTrustManager()
-        val sslContext   = SSLContext.getInstance("TLS").apply {
-            init(null, arrayOf(trustManager), null)
-        }
-        return OkHttpClient.Builder()
+    fun provideOkHttpClient(): OkHttpClient =
+        // Certificates and host names are verified by the platform. CAs the user installed
+        // on the device are trusted too, see res/xml/network_security_config.xml.
+        OkHttpClient.Builder()
             .connectTimeout(30, TimeUnit.SECONDS)
             .readTimeout(60, TimeUnit.SECONDS)
             .writeTimeout(60, TimeUnit.SECONDS)
-            .sslSocketFactory(sslContext.socketFactory, trustManager)
-            .hostnameVerifier { _, session ->
-                try { session.peerCertificates.isNotEmpty() } catch (e: Exception) { false }
-            }
             .addInterceptor { chain ->
                 chain.proceed(
                     chain.request().newBuilder()
-                        .header("User-Agent", "Merk/1.0 (Android) Nextcloud-Bookmarks")
+                        .header("User-Agent", "Bkmrks/1.0 (Android) Nextcloud-Bookmarks")
                         .build()
                 )
             }
             .addInterceptor(HttpLoggingInterceptor().apply { level = HttpLoggingInterceptor.Level.BASIC })
             .build()
-    }
-
-    private fun buildUserAwareTrustManager(): X509TrustManager {
-        val systemKs = KeyStore.getInstance("AndroidCAStore").apply { load(null) }
-        val tmf = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())
-        tmf.init(systemKs)
-        val systemTm = tmf.trustManagers.filterIsInstance<X509TrustManager>().first()
-        return object : X509TrustManager {
-            override fun getAcceptedIssuers(): Array<X509Certificate> = systemTm.acceptedIssuers
-            override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) =
-                systemTm.checkClientTrusted(chain, authType)
-            override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) {
-                try { systemTm.checkServerTrusted(chain, authType) } catch (e: Exception) { }
-            }
-        }
-    }
 
     @Provides @Singleton
     fun provideDatabase(@ApplicationContext ctx: Context): BookmarksDatabase =

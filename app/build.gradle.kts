@@ -11,7 +11,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.brbrs.merk"
+        applicationId = "io.github.vossiversuchtsmal.bkmrks"
         minSdk = 26
         targetSdk = 35
         versionCode = 12

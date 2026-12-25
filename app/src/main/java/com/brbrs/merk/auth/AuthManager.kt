@@ -172,6 +172,8 @@ class AuthManager @Inject constructor(
     private fun friendlyNetworkError(e: Exception): String {
         val msg = e.message ?: e.javaClass.simpleName
         return when {
+            e is javax.net.ssl.SSLException ->
+                "The server's certificate is not trusted. If it is self-signed, install your CA certificate in the Android security settings."
             msg.contains("Unable to resolve host", ignoreCase = true) ->
                 "Cannot reach server — check the URL and your internet connection"
             msg.contains("CERTIFICATE", ignoreCase = true) ||

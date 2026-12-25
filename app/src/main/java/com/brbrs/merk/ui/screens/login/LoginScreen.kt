@@ -22,7 +22,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.brbrs.merk.ui.components.MerkLogo
+import com.brbrs.merk.ui.components.AppLogo
 import com.brbrs.merk.ui.theme.*
 
 @Composable
@@ -76,7 +76,7 @@ fun LoginScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                MerkLogo(modifier = Modifier.height(48.dp))
+                AppLogo(modifier = Modifier.height(48.dp))
                 Text(
                     "Enter your Nextcloud server address",
                     style = MaterialTheme.typography.bodyMedium,
@@ -177,7 +177,7 @@ fun LoginScreen(
                 }
 
                 Text(
-                    "Merk is a client for Nextcloud Bookmarks. It requires a Nextcloud server to function. " +
+                    "Bkmrks is a client for Nextcloud Bookmarks. It requires a Nextcloud server to function. " +
                     "You can self-host one or sign up with a Nextcloud hosting partner.",
                     style     = MaterialTheme.typography.bodySmall,
                     color     = MaterialTheme.colorScheme.onSurfaceVariant,

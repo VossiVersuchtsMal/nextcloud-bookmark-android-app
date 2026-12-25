@@ -87,7 +87,7 @@ fun BookmarkListScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(modifier = Modifier.weight(1f)) { MerkLogoHeader() }
+                    Box(modifier = Modifier.weight(1f)) { AppLogoHeader() }
                     Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                         IconButton(onClick = vm::sync) {
                             if (state.isSyncing) {
@@ -325,11 +325,11 @@ fun BookmarkListScreen(
     }
 }
 
-// ── Logo header (uses MerkLogo composable) ────────────────────────────────────
+// ── Logo header (uses AppLogo composable) ────────────────────────────────────
 
 @Composable
-private fun MerkLogoHeader() {
-    com.brbrs.merk.ui.components.MerkLogo(modifier = Modifier.height(44.dp))
+private fun AppLogoHeader() {
+    com.brbrs.merk.ui.components.AppLogo(modifier = Modifier.height(44.dp))
 }
 
 // ── Section header with badge count ──────────────────────────────────────────
