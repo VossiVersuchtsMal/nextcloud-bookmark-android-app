@@ -2,6 +2,13 @@
 
 All notable changes to Merk are documented here.
 
+## [Unreleased] - fork, 2026-12-25
+
+- 🐛 Fixed: typing in the search bar no longer scrambles letters (the cursor jumped back to the start while results were loading)
+- 🐛 Fixed: the settings icon in the top bar is no longer cut off or hidden on small screens, with large text or while syncing
+
+---
+
 ## [1.3.0] - 2026-07-14
 
 - ✨ New: card view — toggle between List and Card layout using the new icon button in the top bar (next to light/dark mode). Card view shows the link preview image, title, description, favicon + domain, and tag/folder pills.

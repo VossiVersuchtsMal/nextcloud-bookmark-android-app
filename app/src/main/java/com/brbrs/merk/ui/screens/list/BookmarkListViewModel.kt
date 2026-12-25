@@ -1,5 +1,8 @@
 package com.brbrs.merk.ui.screens.list
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.brbrs.merk.auth.AuthManager
@@ -40,6 +43,14 @@ class BookmarkListViewModel @Inject constructor(
     private val authManager: AuthManager,
     private val viewModePref: ViewModePreference,
 ) : ViewModel() {
+
+    /**
+     * Text shown in the search field. Must be updated synchronously: uiState only
+     * emits after the DB query, and feeding that delayed value back into the text
+     * field resets the cursor while typing.
+     */
+    var searchText by mutableStateOf("")
+        private set
 
     private val _searchQuery    = MutableStateFlow("")
     private val _selectedTag    = MutableStateFlow<String?>(null)
@@ -106,7 +117,10 @@ class BookmarkListViewModel @Inject constructor(
         viewModelScope.launch { _tags.value = repo.getAllTags() }
     }
 
-    fun onSearchChanged(q: String) { _searchQuery.value = q }
+    fun onSearchChanged(q: String) {
+        searchText         = q
+        _searchQuery.value = q
+    }
 
     fun onTagSelected(tag: String?) {
         _selectedTag.value    = if (_selectedTag.value == tag) null else tag

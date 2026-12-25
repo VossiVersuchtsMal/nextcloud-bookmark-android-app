@@ -75,63 +75,68 @@ fun BookmarkListScreen(
         Column(modifier = Modifier.fillMaxSize()) {
 
             // ── Top bar ───────────────────────────────────────────────────────
-            Row(
+            // The status line sits below the logo/actions row, so its changing
+            // length can never push the action icons off screen.
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .statusBarsPadding()
                     .padding(horizontal = 20.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Column {
-                    MerkLogoHeader()
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            "${state.bookmarks.size}",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                        Text(
-                            "bookmarks${if (state.isSyncing) " · syncing..." else " · synced"}",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    IconButton(onClick = vm::sync) {
-                        if (state.isSyncing) {
-                            CircularProgressIndicator(
-                                color       = MaterialTheme.colorScheme.primary,
-                                modifier    = Modifier.size(20.dp),
-                                strokeWidth = 2.dp,
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(modifier = Modifier.weight(1f)) { MerkLogoHeader() }
+                    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                        IconButton(onClick = vm::sync) {
+                            if (state.isSyncing) {
+                                CircularProgressIndicator(
+                                    color       = MaterialTheme.colorScheme.primary,
+                                    modifier    = Modifier.size(20.dp),
+                                    strokeWidth = 2.dp,
+                                )
+                            } else {
+                                Icon(Icons.Outlined.Sync, "Sync",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                        IconButton(onClick = vm::toggleViewMode) {
+                            Icon(
+                                if (state.useCardView) Icons.Outlined.ViewList else Icons.Outlined.ViewAgenda,
+                                contentDescription = if (state.useCardView) "Switch to list view" else "Switch to card view",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                        } else {
-                            Icon(Icons.Outlined.Sync, "Sync",
+                        }
+                        IconButton(onClick = vm::toggleTheme) {
+                            Icon(
+                                if (isDark) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
+                                contentDescription = if (isDark) "Switch to light" else "Switch to dark",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        IconButton(onClick = onSettings) {
+                            Icon(Icons.Outlined.Settings, "Settings",
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
-                    IconButton(onClick = vm::toggleViewMode) {
-                        Icon(
-                            if (state.useCardView) Icons.Outlined.ViewList else Icons.Outlined.ViewAgenda,
-                            contentDescription = if (state.useCardView) "Switch to list view" else "Switch to card view",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    IconButton(onClick = vm::toggleTheme) {
-                        Icon(
-                            if (isDark) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
-                            contentDescription = if (isDark) "Switch to light" else "Switch to dark",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    IconButton(onClick = onSettings) {
-                        Icon(Icons.Outlined.Settings, "Settings",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        "${state.bookmarks.size}",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        "bookmarks${if (state.isSyncing) " · syncing..." else " · synced"}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
 
@@ -154,7 +159,7 @@ fun BookmarkListScreen(
                         tint     = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp))
                     Box(modifier = Modifier.weight(1f)) {
-                        if (state.searchQuery.isEmpty()) {
+                        if (vm.searchText.isEmpty()) {
                             Text(
                                 "Search bookmarks...",
                                 style = MaterialTheme.typography.bodyMedium,
@@ -162,7 +167,7 @@ fun BookmarkListScreen(
                             )
                         }
                         BasicTextField(
-                            value         = state.searchQuery,
+                            value         = vm.searchText,
                             onValueChange = vm::onSearchChanged,
                             textStyle     = TextStyle(
                                 color      = MaterialTheme.colorScheme.onBackground,
@@ -174,7 +179,7 @@ fun BookmarkListScreen(
                             modifier    = Modifier.fillMaxWidth(),
                         )
                     }
-                    if (state.searchQuery.isNotEmpty()) {
+                    if (vm.searchText.isNotEmpty()) {
                         Icon(Icons.Outlined.Close, null,
                             tint     = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(16.dp).clickable { vm.onSearchChanged("") })
